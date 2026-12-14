@@ -54,7 +54,8 @@ button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
  <div class="menuChoices" id="bossChoices">
   <button type="button" data-boss="rush" class="selected">FULL BOSS RUSH</button>
   <button type="button" data-boss="0">NOTFISH</button>
-  <button type="button" data-boss="1">NEONTIOUS</button>\n  <button type="button" data-boss="2">PLEB</button>
+  <button type="button" data-boss="1">NEONTIOUS</button>
+  <button type="button" data-boss="2">PLEB</button>
  </div>
  <div id="selectionInfo">All three bosses, in order. Choose one to practice.</div>
  <button id="start">ENTER THE TOWER</button>
@@ -74,7 +75,7 @@ function setupBoss(index){
   ? {x:480,y:170,hp:1450,max:1450,r:36,age:0,phase:1,phase3Start:0,dead:false}
   : index===1
    ? {x:480,y:155,hp:2300,max:2300,r:43,age:0,phase:1,phase3Start:0,dead:false}
-   : {x:480,y:150,hp:2850,max:2850,r:48,age:0,phase:1,phase3Start:0,dead:false};
+   : {x:480,y:150,hp:4300,max:4300,r:48,age:0,phase:1,phase3Start:0,dead:false};
  const names=['NotFish','Neontious','Pleb'];
  const arenas=['THE ABYSSAL AUDIENCE','STEEPLE OF GREEN ARROW','THE DROWSY CANOPY'];
  const stageColors=['#667da9','#8ebf91','#c49a6c'];
@@ -115,7 +116,7 @@ $('start').onclick=start;
 document.querySelectorAll('[data-boss]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedBoss=btn.dataset.boss;
  document.querySelectorAll('[data-boss]').forEach(b=>b.classList.toggle('selected',b===btn));
- $('selectionInfo').textContent=selectedBoss==='rush'?'All three bosses, in order. Choose one to practice.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':'Challenge Neontious in the Steeple of Green Arrow.';
+ $('selectionInfo').textContent=selectedBoss==='rush'?'All three bosses, in order. Choose one to practice.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':selectedBoss==='1'?'Challenge Neontious in the Steeple of Green Arrow.':'Face Pleb in The Drowsy Canopy.';
  $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(['NOTFISH','NEONTIOUS','PLEB'][Number(selectedBoss)]);
 }));
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'&&state==='playing')paused=!paused;if(e.key.toLowerCase()==='x'&&state==='playing')useBomb()});
@@ -258,82 +259,82 @@ function plebPatterns(){
  // visible lane; patterns are staggered so they don't stack into solid walls.
  if(p===1){
   // Drowsy Drift: a rotating ring with a generous 4-bullet opening.
-  if(t%150===0){
-   const gap=Math.floor(t/150)%18,off=t*.004;
-   for(let i=0;i<18;i++){
-    const d=(i-gap+18)%18;
-    if(d>2&&d<16)bullet(x,y,off+i*Math.PI*2/18,1.65,'#bd8959',4.6);
+  if(t%105===0){
+   const gap=Math.floor(t/105)%24,off=t*.004;
+   for(let i=0;i<24;i++){
+    const d=(i-gap+24)%24;
+    if(d>3&&d<21)bullet(x,y,off+i*Math.PI*2/24,1.65,'#bd8959',4.6);
    }
   }
   // Falling acorns: a wide two-column safe lane that changes each wave.
-  if(t%205===0){
-   const gap=3+Math.floor(t/205)%9;
+  if(t%145===0){
+   const gap=3+Math.floor(t/145)%9;
    for(let i=0;i<13;i++)if(i!==gap&&i!==gap+1)
     bullet(85+i*62,92,Math.PI/2,1.8,'#e0b77c',4.5);
   }
   // Aimed three-shot groups. Slow and readable, with space between volleys.
-  if(t%112===0){
+  if(t%80===0){
    const a=Math.atan2(player.y-y,player.x-x);
-   for(let i=-1;i<=1;i++)bullet(x,y,a+i*.16,1.75,'#8c5a38',4.8);
+   for(let i=-2;i<=2;i++)bullet(x,y,a+i*.16,1.75,'#8c5a38',4.8);
   }
  }else if(p===2){
   // Two-arm sleepy spiral, released in short bursts rather than a constant flood.
-  if(t%12===0){
+  if(t%8===0){
    const a=t*.014;
-   for(let arm=0;arm<2;arm++)bullet(x,y,a+arm*Math.PI,.1+1.55,'#c28d5e',4.3);
+   for(let arm=0;arm<3;arm++)bullet(x,y,a+arm*Math.PI*2/3,.1+1.55,'#c28d5e',4.3);
   }
   // A falling row with a broad three-column opening.
-  if(t%190===0){
-   const gap=2+Math.floor(t/190)%10;
+  if(t%135===0){
+   const gap=2+Math.floor(t/135)%10;
    for(let i=0;i<14;i++)if(Math.abs(i-gap)>1)
     bullet(70+i*64,82,Math.PI/2,1.75,'#e8c18a',4.6);
   }
   // Paired aimed fans: leave a central escape lane and let the player reposition.
-  if(t%175===0){
+  if(t%130===0){
    const a=Math.atan2(player.y-y,player.x-x);
    for(let side of [-1,1])for(let i=-2;i<=2;i++)
     bullet(x+side*25,y+12,a+i*.12+side*.2,1.55,'#9c704d',4.5);
   }
   // Rotating ring with a large, clearly readable opening.
-  if(t%245===0){
-   const off=t*.006,gap=Math.floor(t/245)%16;
-   for(let i=0;i<16;i++){
-    const d=(i-gap+16)%16;
-    if(d>2&&d<14)bullet(x,y,off+i*Math.PI*2/16,1.6,'#d3a16d',4.2);
+  if(t%170===0){
+   const off=t*.006,gap=Math.floor(t/170)%22;
+   for(let i=0;i<22;i++){
+    const d=(i-gap+22)%22;
+    if(d>3&&d<19)bullet(x,y,off+i*Math.PI*2/22,1.6,'#d3a16d',4.2);
    }
   }
  }else{
   // Final phase: three-arm pulses, not an endless wall of bullets.
-  if(t%18===0){
+  if(t%12===0){
    const a=t*.01;
-   for(let arm=0;arm<3;arm++)bullet(x,y,a+arm*Math.PI*2/3,1.55,'#d1a16e',4.3);
+   for(let arm=0;arm<4;arm++)bullet(x,y,a+arm*Math.PI/2,1.55,'#d1a16e',4.3);
   }
   // Falling curtain leaves a four-column-wide lane.
-  if(t%205===0){
-   const gap=2+Math.floor(t/205)%10;
+  if(t%145===0){
+   const gap=2+Math.floor(t/145)%10;
    for(let i=0;i<14;i++)if(Math.abs(i-gap)>1)
     bullet(70+i*64,78,Math.PI/2,1.8,'#edc995',4.5);
   }
   // Aimed fan is intentionally narrow and gives a clear sideways dodge.
-  if(t%138===0){
+  if(t%100===0){
    const a=Math.atan2(player.y-y,player.x-x);
-   for(let i=-3;i<=3;i++)bullet(x,y,a+i*.095,1.8,'#8b5735',4.6);
+   for(let i=-4;i<=4;i++)bullet(x,y,a+i*.095,1.8,'#8b5735',4.6);
   }
   // Two staggered rings, each with a broad opening; no overlapping full circles.
-  if(t%235===0){
-   const off=t*.005,gap=Math.floor(t/235)%14;
-   for(let i=0;i<14;i++){
-    const d=(i-gap+14)%14;
-    if(d>2&&d<12){
-     bullet(x,y,off+i*Math.PI*2/14,1.55,'#b57c4d',4.1);
-     bullet(x,y,off+i*Math.PI*2/14+Math.PI/14,1.85,'#e0b77c',3.7);
+  if(t%170===0){
+   const off=t*.005,gap=Math.floor(t/170)%18;
+   for(let i=0;i<18;i++){
+    const d=(i-gap+18)%18;
+    if(d>2&&d<16){
+     bullet(x,y,off+i*Math.PI*2/18,1.55,'#b57c4d',4.1);
+     bullet(x,y,off+i*Math.PI*2/18+Math.PI/18,1.85,'#e0b77c',3.7);
     }
    }
   }
   // Side sweeps now travel across the whole arena at a useful speed.
-  if(t%255===0){
+  if(t%190===0){
    for(let row=0;row<3;row++){
-    const fromLeft=(Math.floor(t/255)+row)%2===0;
+    const fromLeft=(Math.floor(t/190)+row)%2===0;
     for(let i=0;i<7;i++){
      const yy=180+row*90+i*3;
      bullet(fromLeft?8:952,yy,fromLeft?0:Math.PI,1.85,'#c89563',4.5);
