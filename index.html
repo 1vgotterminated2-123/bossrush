@@ -59,17 +59,21 @@ let state='title',keys={},player,bullets=[],shots=[],particles=[],boss,frame=0,s
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function announce(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=90}
 function reset(){
- frame=0;score=0;lives=3;bombs=2;invuln=100;shake=0;bullets=[];shots=[];particles=[];
- player={x:480,y:545,r:5,speed:4.1,focus:false,cool:0};
- boss={x:480,y:170,hp:1800,max:1800,r:36,age:0,phase:1,pattern:0,dead:false};
+ frame=0;score=0;lives=4;bombs=3;invuln=120;shake=0;paused=false;keys={};bullets=[];shots=[];particles=[];
+ player={x:480,y:545,r:5,speed:4.5,focus:false,cool:0};
+ boss={x:480,y:170,hp:1450,max:1450,r:36,age:0,phase:1,phase3Start:0,pattern:0,dead:false};
  updateHud();announce('LORD GULP AWAKENS');
 }
 function updateHud(){
  $('lives').textContent=lives;$('bombs').textContent=bombs;$('score').textContent=String(score).padStart(6,'0');
  $('bossFill').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%';
  const p=boss.hp>1200?1:boss.hp>650?2:3;
- if(p!==boss.phase){boss.phase=p;announce(['','PHASE 1','PHASE 2 — THE TIDAL TANTRUM','PHASE 3 — TOTAL FISHERY'][p]);}
- $('phase').textContent=['','PHASE 1 — UNWELCOME SPLASH','PHASE 2 — THE TIDAL TANTRUM','PHASE 3 — TOTAL FISHERY'][boss.phase];
+ if(p!==boss.phase){
+  boss.phase=p;
+  if(p===3)boss.phase3Start=boss.age;
+  announce(['','SPELL CARD: POND-SURFACE MANDALA','SPELL CARD: KELP SPIRAL','SPELL CARD: THE GREEN ABYSS'][p]);
+ }
+ $('phase').textContent=['','SPELL 1 — POND-SURFACE MANDALA','SPELL 2 — KELP SPIRAL','SPELL 3 — THE GREEN ABYSS'][boss.phase];
 }
 function start(){reset();state='playing';$('overlay').classList.add('hidden')}
 $('start').onclick=start;
@@ -86,6 +90,7 @@ function ring(x,y,n,s,offset=0,c='#ff78c5'){for(let i=0;i<n;i++)bullet(x,y,offse
 function burst(x,y,c,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,5);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(15,35),c})}}
 function patterns(){
  const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
+ if(p===3 && t<boss.phase3Start+90)return;
  // Each phase has a distinct "spell card": layered, readable patterns with deliberate gaps.
  if(p===1){
   // Spell Card: Pond-Surface Mandala — slow rotating rings with a safe moving seam.
@@ -131,40 +136,50 @@ function patterns(){
   }
  }else{
   // Spell Card: THE GREEN ABYSS — a dense spiral lattice plus aimed bursts.
-  if(t%3===0){
-   const a=t*.075;
+  if(t%8===0){
+   const a=t*.065;
    for(let arm=0;arm<3;arm++){
     const ang=a+arm*Math.PI*2/3;
-    bullet(x,y,ang,2.35,'#9aff9e',4.5);
+    bullet(x,y,ang,1.75,'#9aff9e',4.5);
    }
   }
   // Five-way aimed bursts with a delayed second wave.
-  if(t%74===0){
+  if(t%105===0){
    const a=Math.atan2(player.y-y,player.x-x);
-   for(let i=-2;i<=2;i++) bullet(x,y,a+i*.16,3.45,'#ff77bd',5);
+   for(let i=-1;i<=2;i++) bullet(x,y,a+i*.14,2.5,'#ff77bd',5);
   }
   // Rotating flower ring: inner and outer petals create alternating lanes.
-  if(t%138===0){
-   const off=t*.022;
-   for(let i=0;i<18;i++){
-    const a=off+i*Math.PI/9;
-    bullet(x,y,a,1.9,'#ffe58d',5);
-    bullet(x,y,a+Math.PI/18,3.0,'#8ceaff',3.5);
+  if(t%170===0){
+   const off=t*.018;
+   for(let i=0;i<16;i++){
+    const a=off+i*Math.PI/8;
+    bullet(x,y,a,1.55,'#ffe58d',5);
+    bullet(x,y,a+Math.PI/16,2.25,'#8ceaff',3.5);
    }
   }
   // Fast diagonal sweep, leaving a conspicuous central gap.
-  if(t%230===0){
+  if(t%270===0){
    const fromLeft=Math.floor(t/230)%2===0;
    for(let i=0;i<11;i++){
     const bx=fromLeft?80+i*28:880-i*28;
-    if(i<3||i>7) bullet(bx,90,fromLeft?Math.PI/2+.42:Math.PI/2-.42,3.1,'#d4ff9a',5);
+    if(i<2||i>8) bullet(bx,90,fromLeft?Math.PI/2+.32:Math.PI/2-.32,2.35,'#d4ff9a',5);
    }
   }
  }
 }
 function hitPlayer(){
- if(invuln>0)return;lives--;invuln=145;shake=12;bullets=[];burst(player.x,player.y,'#9dfaff',30);updateHud();
- if(lives<=0){state='dead';showEnd(false)}
+ if(invuln>0 || state!=='playing')return;
+ lives--;
+ invuln=190;
+ shake=9;
+ bullets.length=0;
+ shots.length=0;
+ burst(player.x,player.y,'#9dfaff',26);
+ updateHud();
+ if(lives<=0){
+  state='dead';
+  showEnd(false);
+ }
 }
 function showEnd(win){
  $('overlay').classList.remove('hidden');
@@ -182,7 +197,7 @@ function update(){
  if((keys.z||keys[' '])&&player.cool<=0){player.cool=player.focus?7:9;shots.push({x:player.x-9,y:player.y-13,vy:-10,damage:9},{x:player.x+9,y:player.y-13,vy:-10,damage:9});if(player.focus)shots.push({x:player.x,y:player.y-18,vy:-12,damage:6})}
  patterns();
  for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;state='won';score+=10000;for(let j=0;j<140;j++)burst(boss.x,boss.y,['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);updateHud();showEnd(true);return}}}
- for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){bullets.splice(i,1);hitPlayer()}}
+ for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){hitPlayer();break}}
  if(invuln>0)invuln--;if(toastTimer>0){toastTimer--;if(!toastTimer)$('toast').style.opacity=0}
  if(frame%60===0)updateHud();
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.life--;if(p.life<=0)particles.splice(i,1)}
