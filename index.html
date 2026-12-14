@@ -50,13 +50,13 @@ button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
 <div id="overlay"><div class="panel">
  <div class="eyebrow">MY DOOM TOWER PRESENTS</div>
  <h1>THE BOSS<br>RUSH</h1>
- <div class="subtitle">Two guardians stand between you and the tower.<br>Defeat them both. Try not to get skewered.</div>
+ <div class="subtitle">Three guardians stand between you and the tower.<br>Defeat them all. Try not to get skewered.</div>
  <div class="menuChoices" id="bossChoices">
   <button type="button" data-boss="rush" class="selected">FULL BOSS RUSH</button>
   <button type="button" data-boss="0">NOTFISH</button>
-  <button type="button" data-boss="1">NEONTIOUS</button>
+  <button type="button" data-boss="1">NEONTIOUS</button>\n  <button type="button" data-boss="2">PLEB</button>
  </div>
- <div id="selectionInfo">Both bosses, in order. Choose a single boss to practice either encounter.</div>
+ <div id="selectionInfo">All three bosses, in order. Choose one to practice.</div>
  <button id="start">ENTER THE TOWER</button>
  <div class="small">MOVE: WASD / ARROWS · FOCUS: SHIFT · SHOOT: Z<br>BOMB: X · PAUSE: P</div>
 </div></div>
@@ -72,34 +72,51 @@ function setupBoss(index){
  bossIndex=index;
  boss=index===0
   ? {x:480,y:170,hp:1450,max:1450,r:36,age:0,phase:1,phase3Start:0,dead:false}
-  : {x:480,y:155,hp:2300,max:2300,r:43,age:0,phase:1,phase3Start:0,dead:false};
- $('bossName').textContent=index===0?'NotFish':'Neontious';
- $('stageName').innerHTML=index===0?'THE ABYSSAL AUDIENCE<br><span style="color:#667da9">BOSS RUSH // 1 OF 2</span>':'STEEPLE OF GREEN ARROW<br><span style="color:#8ebf91">BOSS RUSH // 2 OF 2</span>';
- $('bossFill').style.background=index===0?'linear-gradient(90deg,#ff559c,#ffb1d5)':'linear-gradient(90deg,#b8efb4,#e4ffd9)';
- $('bossFill').style.boxShadow=index===0?'0 0 10px #ff72bd':'0 0 10px #b9f5b0';
+  : index===1
+   ? {x:480,y:155,hp:2300,max:2300,r:43,age:0,phase:1,phase3Start:0,dead:false}
+   : {x:480,y:150,hp:2850,max:2850,r:48,age:0,phase:1,phase3Start:0,dead:false};
+ const names=['NotFish','Neontious','Pleb'];
+ const arenas=['THE ABYSSAL AUDIENCE','STEEPLE OF GREEN ARROW','THE DROWSY CANOPY'];
+ const stageColors=['#667da9','#8ebf91','#c49a6c'];
+ const fills=['linear-gradient(90deg,#ff559c,#ffb1d5)','linear-gradient(90deg,#b8efb4,#e4ffd9)','linear-gradient(90deg,#9a6038,#e0b77c)'];
+ const glows=['#ff72bd','#b9f5b0','#c9965d'];
+ $('bossName').textContent=names[index];
+ $('stageName').innerHTML=arenas[index]+'<br><span style="color:'+stageColors[index]+'">BOSS RUSH // '+(index+1)+' OF 3</span>';
+ $('bossFill').style.background=fills[index];
+ $('bossFill').style.boxShadow='0 0 10px '+glows[index];
 }
 function reset(){
  frame=0;score=0;lives=4;bombs=3;invuln=120;shake=0;paused=false;keys={};bullets=[];shots=[];particles=[];
  player={x:480,y:545,r:5,speed:4.5,focus:false,cool:0};
- setupBoss(selectedBoss==='1'?1:0);updateHud();announce(bossIndex===0?'NOTFISH AWAKENS':'NEONTIOUS AWAKENS');
+ setupBoss(selectedBoss==='rush'?0:Number(selectedBoss));updateHud();announce(['NOTFISH AWAKENS','NEONTIOUS AWAKENS','PLEB AWAKENS'][bossIndex]);
 }
 function updateHud(){
  $('lives').textContent=lives;$('bombs').textContent=bombs;$('score').textContent=String(score).padStart(6,'0');
  $('bossFill').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%';
  const p=boss.hp>boss.max*.78?1:boss.hp>boss.max*.43?2:3;
+ const announcements=[
+  ['','SPELL CARD: POND-SURFACE MANDALA','SPELL CARD: KELP SPIRAL','SPELL CARD: THE GREEN ABYSS'],
+  ['','ARROW FORMATION: GREEN RAIN','ARROW FORMATION: CROSSWIND','ARROW FORMATION: VERDANT STORM'],
+  ['','NAP TIME: DROWSY DRIFT','SLOW JAM: SLEEPWALKER SPIRAL','FINAL YAWN: AVALANCHE OF DOZING DOOM']
+ ];
+ const phaseNames=[
+  ['','SPELL 1 — POND-SURFACE MANDALA','SPELL 2 — KELP SPIRAL','SPELL 3 — THE GREEN ABYSS'],
+  ['','ARROW 1 — GREEN RAIN','ARROW 2 — CROSSWIND','ARROW 3 — VERDANT STORM'],
+  ['','NAP 1 — DROWSY DRIFT','NAP 2 — SLEEPWALKER SPIRAL','NAP 3 — AVALANCHE OF DOZING DOOM']
+ ];
  if(p!==boss.phase){
   boss.phase=p;if(p===3)boss.phase3Start=boss.age;
-  announce(bossIndex===0?['','SPELL CARD: POND-SURFACE MANDALA','SPELL CARD: KELP SPIRAL','SPELL CARD: THE GREEN ABYSS'][p]:['','ARROW FORMATION: GREEN RAIN','ARROW FORMATION: CROSSWIND','ARROW FORMATION: VERDANT STORM'][p]);
+  announce(announcements[bossIndex][p]);
  }
- $('phase').textContent=bossIndex===0?['','SPELL 1 — POND-SURFACE MANDALA','SPELL 2 — KELP SPIRAL','SPELL 3 — THE GREEN ABYSS'][boss.phase]:['','ARROW 1 — GREEN RAIN','ARROW 2 — CROSSWIND','ARROW 3 — VERDANT STORM'][boss.phase];
+ $('phase').textContent=phaseNames[bossIndex][boss.phase];
 }
 function start(){reset();state='playing';$('overlay').classList.add('hidden')}
 $('start').onclick=start;
 document.querySelectorAll('[data-boss]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedBoss=btn.dataset.boss;
  document.querySelectorAll('[data-boss]').forEach(b=>b.classList.toggle('selected',b===btn));
- $('selectionInfo').textContent=selectedBoss==='rush'?'Both bosses, in order. Choose a single boss to practice either encounter.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':'Challenge Neontious in the Steeple of Green Arrow.';
- $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(selectedBoss==='0'?'NOTFISH':'NEONTIOUS');
+ $('selectionInfo').textContent=selectedBoss==='rush'?'All three bosses, in order. Choose one to practice.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':'Challenge Neontious in the Steeple of Green Arrow.';
+ $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(['NOTFISH','NEONTIOUS','PLEB'][Number(selectedBoss)]);
 }));
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'&&state==='playing')paused=!paused;if(e.key.toLowerCase()==='x'&&state==='playing')useBomb()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -115,6 +132,7 @@ function ring(x,y,n,s,offset=0,c='#ff78c5'){for(let i=0;i<n;i++)bullet(x,y,offse
 function burst(x,y,c,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,5);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(15,35),c})}}
 function patterns(){
  if(bossIndex===1){neontiousPatterns();return}
+ if(bossIndex===2){plebPatterns();return}
  const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
  if(p===3 && t<boss.phase3Start+90)return;
  // Each phase has a distinct "spell card": layered, readable patterns with deliberate gaps.
@@ -233,6 +251,87 @@ function neontiousPatterns(){
   }
  }
 }
+function plebPatterns(){
+ const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
+ if(p===3&&t<boss.phase3Start+100)return;
+ // Pleb's attacks are deliberately slow. The danger comes from how many
+ // overlapping paths fill the arena; focus movement lets you thread the gaps.
+ if(p===1){
+  // Drowsy Drift: a huge, slow ring with a rotating opening.
+  if(t%118===0){
+   const gap=Math.floor(t/118)%30,off=t*.006;
+   for(let i=0;i<30;i++)if(i!==gap&&i!==((gap+1)%30))
+    bullet(x,y,off+i*Math.PI*2/30,.78,'#bd8959',5.2);
+  }
+  // A carpet of sleepy acorns descends in tightly spaced columns.
+  if(t%172===0){
+   const gap=3+Math.floor(t/172)%10;
+   for(let i=0;i<15;i++)if(i!==gap&&i!==gap+1)
+    bullet(65+i*59,88,Math.PI/2,.92,'#e0b77c',5);
+  }
+  // Slow, staggered aimed clusters; each wave tracks where you were.
+  if(t%92===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let i=-3;i<=3;i++)bullet(x+i*8,y+15,a+i*.055,1.05,'#8c5a38',5.5);
+  }
+ }else if(p===2){
+  // Sleepwalker Spiral: three thick spirals moving at a crawl.
+  if(t%4===0){
+   const a=t*.022;
+   for(let arm=0;arm<3;arm++)bullet(x,y,a+arm*Math.PI*2/3,.72,'#c28d5e',4.8);
+  }
+  // Alternating rows create a narrow, shifting corridor.
+  if(t%130===0){
+   const gap=1+Math.floor(t/130)%13;
+   for(let i=0;i<15;i++)if(i!==gap&&i!==gap+1&&i!==gap-1)
+    bullet(55+i*61,76,Math.PI/2,.95,'#e8c18a',5.2);
+  }
+  // Twin slow fans, offset so the player must make small corrections.
+  if(t%158===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let side of [-1,1])for(let i=-4;i<=4;i++)
+    bullet(x+side*26,y+12,a+i*.075+side*.16,.88,'#9c704d',5);
+  }
+  // A wide ring of soft brown projectiles, with two safe windows.
+  if(t%205===0){
+   const off=t*.009;
+   for(let i=0;i<34;i++)if(i%17!==Math.floor(t/205)%17)
+    bullet(x,y,off+i*Math.PI*2/34,.82,'#d3a16d',4.5);
+  }
+ }else{
+  // Avalanche of Dozing Doom: dense slow-moving curtains from both sides.
+  if(t%6===0){
+   const a=t*.014;
+   for(let arm=0;arm<5;arm++)bullet(x,y,a+arm*Math.PI*2/5,.68,'#d1a16e',4.7);
+  }
+  // Multiple slow columns, leaving a two-column gap that shifts each wave.
+  if(t%145===0){
+   const gap=2+Math.floor(t/145)%12;
+   for(let i=0;i<16;i++)if(Math.abs(i-gap)>1)
+    bullet(42+i*58,70,Math.PI/2,.88,'#edc995',5);
+  }
+  // Dense aimed fan: low speed, narrow angular spacing, lots of bullets.
+  if(t%100===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let i=-7;i<=7;i++)bullet(x,y,a+i*.047,.96,'#8b5735',5);
+  }
+  // Slowly rotating double rings create a moving maze of tiny safe lanes.
+  if(t%185===0){
+   const off=t*.006;
+   for(let i=0;i<28;i++){
+    bullet(x,y,off+i*Math.PI*2/28,.72,'#b57c4d',4.4);
+    bullet(x,y,off+i*Math.PI*2/28+Math.PI/28,1.02,'#e0b77c',3.8);
+   }
+  }
+  // Slow horizontal drift lines, staggered in height.
+  if(t%230===0){
+   for(let row=0;row<3;row++)for(let i=0;i<13;i++){
+    const fromLeft=(Math.floor(t/230)+row)%2===0;
+    bullet(fromLeft?-12:972,155+row*54,fromLeft?0:Math.PI,.82,'#c89563',5);
+   }
+  }
+ }
+}
 function hitPlayer(){
  if(invuln>0 || state!=='playing')return;
  lives--;
@@ -249,12 +348,14 @@ function hitPlayer(){
 }
 function showEnd(win){
  $('overlay').classList.remove('hidden');
- $('overlay').innerHTML=`<div class="panel"><div class="eyebrow">${win?'BOSS DEFEATED':'TOWER CLAIMED ANOTHER VICTIM'}</div><h1>${win?'TOWER<br>CONQUERED':'YOU GOT<br>GULPED'}</h1><div class="subtitle">${win?'NotFish and Neontious have both fallen. The Boss Rush is complete.':'The guardians win this round. The tower is still waiting.'}<br>FINAL SCORE: ${String(score).padStart(6,'0')}</div><button id="again"> ${win?'RUN IT BACK':'TRY AGAIN'} </button><div class="small">Both guardians have been added to the Boss Rush.</div></div>`;
+ $('overlay').innerHTML=`<div class="panel"><div class="eyebrow">${win?'BOSS DEFEATED':'TOWER CLAIMED ANOTHER VICTIM'}</div><h1>${win?'TOWER<br>CONQUERED':'YOU GOT<br>OUTSLOWED'}</h1><div class="subtitle">${win?'NotFish, Neontious, and Pleb have all fallen. The Boss Rush is complete.':'The guardians win this round. The tower is still waiting.'}<br>FINAL SCORE: ${String(score).padStart(6,'0')}</div><button id="again"> ${win?'RUN IT BACK':'TRY AGAIN'} </button><div class="small">All three guardians have been added to the Boss Rush.</div></div>`;
  $('again').onclick=start;
 }
 function update(){
  if(state!=='playing'||paused)return;frame++;boss.age++;
- boss.x=480+Math.sin(boss.age*(bossIndex===0?.012:.009))*(bossIndex===0?205:175);boss.y=(bossIndex===0?160:145)+Math.sin(boss.age*.025)*22;
+ if(bossIndex===0){boss.x=480+Math.sin(boss.age*.012)*205;boss.y=160+Math.sin(boss.age*.025)*22}
+ else if(bossIndex===1){boss.x=480+Math.sin(boss.age*.009)*175;boss.y=145+Math.sin(boss.age*.025)*22}
+ else{boss.x=480+Math.sin(boss.age*.0032)*105;boss.y=148+Math.sin(boss.age*.006)*10}
  player.focus=!!keys.shift;let sp=player.focus?player.speed*.48:player.speed;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  if(dx&&dy){dx*=.707;dy*=.707}
@@ -262,7 +363,7 @@ function update(){
  if(player.cool>0)player.cool--;
  if((keys.z||keys[' '])&&player.cool<=0){player.cool=player.focus?7:9;shots.push({x:player.x-9,y:player.y-13,vy:-10,damage:9},{x:player.x+9,y:player.y-13,vy:-10,damage:9});if(player.focus)shots.push({x:player.x,y:player.y-18,vy:-12,damage:6})}
  patterns();
- for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex===0&&selectedBoss==='rush'){for(let j=0;j<100;j++)burst(boss.x,boss.y,['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);bullets=[];shots=[];setupBoss(1);invuln=150;player.x=480;player.y=545;updateHud();announce('NOTFISH DEFEATED — STEEPLE OF GREEN ARROW');return}else{state='won';score+=10000;for(let j=0;j<180;j++)burst(boss.x,boss.y,bossIndex===1?['#c9f7bd','#e5ffd9','#a9e99e'][j%3]:['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);updateHud();showEnd(true);return}}}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex<2&&selectedBoss==='rush'){const defeated=['NOTFISH','NEONTIOUS','PLEB'][bossIndex];const next=bossIndex+1;const burstColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735']][bossIndex];for(let j=0;j<100;j++)burst(boss.x,boss.y,burstColors[j%3],3);bullets=[];shots=[];setupBoss(next);invuln=150;player.x=480;player.y=545;updateHud();announce(defeated+' DEFEATED — '+['NEONTIOUS','PLEB'][bossIndex]+' APPROACHES');return}else{state='won';score+=10000;const winColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735']][bossIndex];for(let j=0;j<180;j++)burst(boss.x,boss.y,winColors[j%3],3);updateHud();showEnd(true);return}}}}
  for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){hitPlayer();break}}
  if(invuln>0)invuln--;if(toastTimer>0){toastTimer--;if(!toastTimer)$('toast').style.opacity=0}
  if(frame%60===0)updateHud();
@@ -270,6 +371,24 @@ function update(){
  if(shake>0)shake*=.85;
 }
 function drawBackground(){
+ if(bossIndex===2){
+  ctx.fillStyle='#21170f';ctx.fillRect(0,0,W,H);
+  const block=72,off=(frame*.055)%block;
+  for(let row=-1;row<11;row++)for(let col=-1;col<15;col++){
+   const x=col*block+(row%2)*block/2,y=row*block+off;
+   ctx.fillStyle=(row+col)%2?'#382719':'#2e2117';ctx.fillRect(x+2,y+2,block-4,block-4);
+   ctx.strokeStyle='#59402a';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,block-4,block-4);
+  }
+  // Quiet mossy canopy shapes and warm shafts of light.
+  for(let i=0;i<12;i++){
+   const x=(i*97+35)%W,y=90+((i*71+frame*.035)%(H+100))-50;
+   ctx.globalAlpha=.24;ctx.fillStyle=i%2?'#9a7544':'#6e8a4d';
+   ctx.beginPath();ctx.ellipse(x,y,24+(i%3)*8,10+(i%2)*5,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  const glow=ctx.createLinearGradient(0,0,0,H);glow.addColorStop(0,'#e0b77c18');glow.addColorStop(1,'#e0b77c00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  return;
+ }
  if(bossIndex===1){
   ctx.fillStyle='#e8eee8';ctx.fillRect(0,0,W,H);
   // White stone blocks with subtle sage seams.
@@ -299,6 +418,7 @@ function drawBackground(){
 function drawBoss(){
  if(!boss)return;
  if(bossIndex===1){drawNeontious();return;}
+ if(bossIndex===2){drawPleb();return;}
  let x=boss.x,y=boss.y;
  // shadow
  ctx.save();ctx.translate(x,y);ctx.shadowColor='#73ff8c';ctx.shadowBlur=22;
@@ -319,6 +439,44 @@ function drawBoss(){
  ctx.strokeStyle='#155b43';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,9,10,.2,Math.PI-.2);ctx.stroke();
  // crown
  ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.moveTo(-24,-34);ctx.lineTo(-20,-53);ctx.lineTo(-8,-40);ctx.lineTo(0,-59);ctx.lineTo(9,-40);ctx.lineTo(22,-53);ctx.lineTo(25,-32);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0b4';ctx.stroke();
+ ctx.restore();
+}
+function drawPleb(){
+ const x=boss.x,y=boss.y;
+ ctx.save();ctx.translate(x,y);
+ // A sleepy sloth with a rounded brown body, long dangling arms and a pale face mask.
+ const sway=Math.sin(boss.age*.025)*2.5;
+ ctx.shadowColor='#9b6b43';ctx.shadowBlur=16;
+ // long arms, lazily swaying
+ ctx.strokeStyle='#6b432b';ctx.lineWidth=17;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-27,-4);ctx.quadraticCurveTo(-54,18+sway,-58,48+sway);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(27,-4);ctx.quadraticCurveTo(54,18-sway,58,48-sway);ctx.stroke();
+ ctx.strokeStyle='#a9784d';ctx.lineWidth=9;
+ ctx.beginPath();ctx.moveTo(-27,-4);ctx.quadraticCurveTo(-52,18+sway,-56,43+sway);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(27,-4);ctx.quadraticCurveTo(52,18-sway,56,43-sway);ctx.stroke();
+ // body and head
+ let fur=ctx.createLinearGradient(0,-45,0,48);fur.addColorStop(0,'#bd8b5b');fur.addColorStop(1,'#70472e');
+ ctx.fillStyle=fur;ctx.beginPath();ctx.ellipse(0,8,39,43,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#9b6b43';ctx.beginPath();ctx.arc(0,-34,32,0,Math.PI*2);ctx.fill();
+ // ears
+ ctx.fillStyle='#70472e';ctx.beginPath();ctx.arc(-27,-48,10,0,Math.PI*2);ctx.arc(27,-48,10,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d1a27a';ctx.beginPath();ctx.arc(-27,-48,5,0,Math.PI*2);ctx.arc(27,-48,5,0,Math.PI*2);ctx.fill();
+ // pale sloth face mask
+ ctx.fillStyle='#e3cba9';ctx.beginPath();ctx.ellipse(0,-31,23,25,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#5b3b2a';ctx.beginPath();ctx.ellipse(-10,-35,7,10,-.15,0,Math.PI*2);ctx.ellipse(10,-35,7,10,.15,0,Math.PI*2);ctx.fill();
+ // sleepy eyelids
+ ctx.strokeStyle='#35251d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,-35);ctx.quadraticCurveTo(-10,-30,-5,-35);ctx.moveTo(5,-35);ctx.quadraticCurveTo(10,-30,15,-35);ctx.stroke();
+ ctx.fillStyle='#35251d';ctx.beginPath();ctx.ellipse(0,-20,5,3,0,0,Math.PI*2);ctx.fill();
+ // tiny smile and three curved claws
+ ctx.strokeStyle='#6b432b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-15,6,.15,Math.PI-.15);ctx.stroke();
+ ctx.strokeStyle='#e4c7a1';ctx.lineWidth=2.5;
+ for(let side of [-1,1])for(let k=0;k<3;k++){
+  const cx=side*57+(k-1)*5,cy=49+(side<0?sway:-sway);
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx+side*5,cy+7,cx+side*2,cy+10);ctx.stroke();
+ }
+ // a little leaf tucked behind one ear
+ ctx.fillStyle='#8b9b55';ctx.beginPath();ctx.ellipse(20,-66,7,13,.7,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#c3c98a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(17,-58);ctx.lineTo(23,-73);ctx.stroke();
  ctx.restore();
 }
 function drawNeontious(){
@@ -372,7 +530,7 @@ function draw(){
    ctx.shadowColor=b.c;ctx.shadowBlur=7;
    ctx.fillStyle='#102018';ctx.beginPath();ctx.arc(0,0,b.r+1.2,0,Math.PI*2);ctx.fill();
    ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-b.r*.22,-b.r*.22,Math.max(1.4,b.r*.22),0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=bossIndex===2?'#ffe1b2':'#fff';ctx.beginPath();ctx.arc(-b.r*.22,-b.r*.22,Math.max(1.4,b.r*.22),0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
  }
