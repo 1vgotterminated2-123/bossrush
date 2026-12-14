@@ -28,6 +28,10 @@ h1{font-size:clamp(28px,5vw,64px);line-height:.95;margin:14px 0;color:#fff;text-
 .subtitle{color:#b9d5f4;font-size:clamp(11px,1.3vw,16px);line-height:1.7}
 button{margin-top:24px;border:1px solid #9beeff;background:#152747;color:#eaffff;padding:13px 25px;font: bold 13px ui-monospace,monospace;letter-spacing:.2em;cursor:pointer;box-shadow:0 0 18px #68dfff44}
 button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
+.menuChoices{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:17px}
+.menuChoices button{margin:0;padding:10px 14px;font-size:11px;letter-spacing:.08em;border-color:#6d8fbc;background:#111d35}
+.menuChoices button.selected{border-color:#b9f5b0;background:#294333;color:#edffea;box-shadow:0 0 18px #b9f5b055}
+#selectionInfo{min-height:34px;margin-top:12px;color:#b9d5f4;font-size:11px;line-height:1.5}
 .small{color:#8295bd;font-size:11px;line-height:1.8;margin-top:18px}
 .hidden{display:none!important}
 #toast{position:absolute;top:23%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(12px,1.8vw,22px);letter-spacing:.2em;text-shadow:0 0 15px #ff72bd;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -47,15 +51,21 @@ button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
  <div class="eyebrow">MY DOOM TOWER PRESENTS</div>
  <h1>THE BOSS<br>RUSH</h1>
  <div class="subtitle">Two guardians stand between you and the tower.<br>Defeat them both. Try not to get skewered.</div>
+ <div class="menuChoices" id="bossChoices">
+  <button type="button" data-boss="rush" class="selected">FULL BOSS RUSH</button>
+  <button type="button" data-boss="0">NOTFISH</button>
+  <button type="button" data-boss="1">NEONTIOUS</button>
+ </div>
+ <div id="selectionInfo">Both bosses, in order. Choose a single boss to practice either encounter.</div>
  <button id="start">ENTER THE TOWER</button>
- <div class="small">A precise bullet-hell encounter. Stay moving. Find the gaps.<br>Two bosses. Two arenas. One very bad idea.</div>
+ <div class="small">MOVE: WASD / ARROWS · FOCUS: SHIFT · SHOOT: Z<br>BOMB: X · PAUSE: P</div>
 </div></div>
 </div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=640;
 const $=id=>document.getElementById(id);
-let state='title',keys={},player,bullets=[],shots=[],particles=[],boss, bossIndex=0, frame=0,score=0,lives=3,bombs=2,invuln=0,shake=0,paused=false,toastTimer=0;
+let state='title',keys={},player,bullets=[],shots=[],particles=[],boss, bossIndex=0, selectedBoss='rush', frame=0,score=0,lives=3,bombs=2,invuln=0,shake=0,paused=false,toastTimer=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function announce(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=90}
 function setupBoss(index){
@@ -71,7 +81,7 @@ function setupBoss(index){
 function reset(){
  frame=0;score=0;lives=4;bombs=3;invuln=120;shake=0;paused=false;keys={};bullets=[];shots=[];particles=[];
  player={x:480,y:545,r:5,speed:4.5,focus:false,cool:0};
- setupBoss(0);updateHud();announce('NOTFISH AWAKENS');
+ setupBoss(selectedBoss==='1'?1:0);updateHud();announce(bossIndex===0?'NOTFISH AWAKENS':'NEONTIOUS AWAKENS');
 }
 function updateHud(){
  $('lives').textContent=lives;$('bombs').textContent=bombs;$('score').textContent=String(score).padStart(6,'0');
@@ -85,6 +95,12 @@ function updateHud(){
 }
 function start(){reset();state='playing';$('overlay').classList.add('hidden')}
 $('start').onclick=start;
+document.querySelectorAll('[data-boss]').forEach(btn=>btn.addEventListener('click',()=>{
+ selectedBoss=btn.dataset.boss;
+ document.querySelectorAll('[data-boss]').forEach(b=>b.classList.toggle('selected',b===btn));
+ $('selectionInfo').textContent=selectedBoss==='rush'?'Both bosses, in order. Choose a single boss to practice either encounter.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':'Challenge Neontious in the Steeple of Green Arrow.';
+ $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(selectedBoss==='0'?'NOTFISH':'NEONTIOUS');
+}));
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'&&state==='playing')paused=!paused;if(e.key.toLowerCase()==='x'&&state==='playing')useBomb()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function useBomb(){
@@ -246,7 +262,7 @@ function update(){
  if(player.cool>0)player.cool--;
  if((keys.z||keys[' '])&&player.cool<=0){player.cool=player.focus?7:9;shots.push({x:player.x-9,y:player.y-13,vy:-10,damage:9},{x:player.x+9,y:player.y-13,vy:-10,damage:9});if(player.focus)shots.push({x:player.x,y:player.y-18,vy:-12,damage:6})}
  patterns();
- for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex===0){for(let j=0;j<100;j++)burst(boss.x,boss.y,['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);bullets=[];shots=[];setupBoss(1);invuln=150;player.x=480;player.y=545;updateHud();announce('NOTFISH DEFEATED — STEEPLE OF GREEN ARROW');return}else{state='won';score+=10000;for(let j=0;j<180;j++)burst(boss.x,boss.y,['#c9f7bd','#e5ffd9','#a9e99e'][j%3],3);updateHud();showEnd(true);return}}}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex===0&&selectedBoss==='rush'){for(let j=0;j<100;j++)burst(boss.x,boss.y,['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);bullets=[];shots=[];setupBoss(1);invuln=150;player.x=480;player.y=545;updateHud();announce('NOTFISH DEFEATED — STEEPLE OF GREEN ARROW');return}else{state='won';score+=10000;for(let j=0;j<180;j++)burst(boss.x,boss.y,bossIndex===1?['#c9f7bd','#e5ffd9','#a9e99e'][j%3]:['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);updateHud();showEnd(true);return}}}}
  for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){hitPlayer();break}}
  if(invuln>0)invuln--;if(toastTimer>0){toastTimer--;if(!toastTimer)$('toast').style.opacity=0}
  if(frame%60===0)updateHud();
@@ -255,19 +271,19 @@ function update(){
 }
 function drawBackground(){
  if(bossIndex===1){
-  ctx.fillStyle='#f8fff6';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#e8eee8';ctx.fillRect(0,0,W,H);
   // White stone blocks with subtle sage seams.
   const block=64,off=(frame*.22)%block;
   for(let row=-1;row<12;row++)for(let col=-1;col<17;col++){
    const x=col*block+(row%2)*block/2,y=row*block+off;
-   ctx.fillStyle=(row+col)%2?'#ffffff':'#f1f8ef';ctx.fillRect(x+2,y+2,block-4,block-4);
-   ctx.strokeStyle='#dcebd8';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,block-4,block-4);
+   ctx.fillStyle=(row+col)%2?'#f7faf7':'#e4ebe4';ctx.fillRect(x+2,y+2,block-4,block-4);
+   ctx.strokeStyle='#c4d0c4';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,block-4,block-4);
   }
   // Oversized pastel-green arrows are built into the steeple walls.
   for(let i=0;i<9;i++){
    const x=35+i*115+(i%2)*18,y=100+((i*83+frame*.34)%(H+150))-75;
    ctx.save();ctx.translate(x,y);ctx.rotate((i%2?1:-1)*.22);
-   ctx.globalAlpha=.25+(i%3)*.08;ctx.fillStyle='#b9edb0';
+   ctx.globalAlpha=.72+(i%3)*.06;ctx.fillStyle='#83bd7b';
    ctx.beginPath();ctx.moveTo(0,-35);ctx.lineTo(27,0);ctx.lineTo(11,0);ctx.lineTo(11,43);ctx.lineTo(-11,43);ctx.lineTo(-11,0);ctx.lineTo(-27,0);ctx.closePath();ctx.fill();ctx.restore();
   }
   ctx.globalAlpha=1;return;
@@ -282,6 +298,7 @@ function drawBackground(){
 }
 function drawBoss(){
  if(!boss)return;
+ if(bossIndex===1){drawNeontious();return;}
  let x=boss.x,y=boss.y;
  // shadow
  ctx.save();ctx.translate(x,y);ctx.shadowColor='#73ff8c';ctx.shadowBlur=22;
@@ -305,16 +322,40 @@ function drawBoss(){
  ctx.restore();
 }
 function drawNeontious(){
- const x=boss.x,y=boss.y;ctx.save();ctx.translate(x,y);
- ctx.shadowColor='#b9efb0';ctx.shadowBlur=30;
- // A stylized arrow-knight with a luminous pastel-green silhouette.
- ctx.fillStyle='#c9f5bf';ctx.strokeStyle='#75b978';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(0,-55);ctx.lineTo(35,-8);ctx.lineTo(17,-8);ctx.lineTo(17,37);ctx.lineTo(-17,37);ctx.lineTo(-17,-8);ctx.lineTo(-35,-8);ctx.closePath();ctx.fill();ctx.stroke();
+ const x=boss.x,y=boss.y;
+ ctx.save();ctx.translate(x,y);
+ // Classic blocky R6 silhouette with a bright blue selection outline.
+ ctx.shadowColor='#1685ff';ctx.shadowBlur=25;
+ ctx.strokeStyle='#1685ff';ctx.lineWidth=5;ctx.lineJoin='miter';
+ ctx.strokeRect(-22,-69,44,36);
+ ctx.strokeRect(-28,-29,56,54);
+ ctx.strokeRect(-53,-27,22,53);ctx.strokeRect(31,-27,22,53);
+ ctx.strokeRect(-27,27,24,43);ctx.strokeRect(3,27,24,43);
  ctx.shadowBlur=0;
- ctx.fillStyle='#f5fff1';ctx.beginPath();ctx.arc(0,-22,13,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle='#6a9c69';ctx.fillRect(-7,-25,4,5);ctx.fillRect(3,-25,4,5);
- // Floating arrowhead crown.
- ctx.fillStyle='#b4e9aa';ctx.beginPath();ctx.moveTo(-30,-43);ctx.lineTo(0,-77);ctx.lineTo(30,-43);ctx.lineTo(12,-48);ctx.lineTo(0,-61);ctx.lineTo(-12,-48);ctx.closePath();ctx.fill();
+ // Gray block head and classic simple face.
+ ctx.fillStyle='#b8b8b8';ctx.fillRect(-20,-67,40,32);
+ ctx.fillStyle='#d0d0d0';ctx.fillRect(-17,-64,34,27);
+ ctx.fillStyle='#343b43';ctx.fillRect(-10,-54,5,5);ctx.fillRect(6,-54,5,5);
+ ctx.fillStyle='#555d65';ctx.fillRect(-5,-43,10,2);
+ // R6 torso, arms, and legs.
+ ctx.fillStyle='#8d969e';ctx.fillRect(-25,-26,50,48);
+ ctx.fillStyle='#a4adb5';ctx.fillRect(-22,-23,44,42);
+ ctx.fillStyle='#777f87';ctx.fillRect(-50,-24,18,48);ctx.fillRect(32,-24,18,48);
+ ctx.fillStyle='#a0a8af';ctx.fillRect(-47,-21,12,42);ctx.fillRect(35,-21,12,42);
+ ctx.fillStyle='#737b83';ctx.fillRect(-25,25,21,40);ctx.fillRect(4,25,21,40);
+ ctx.fillStyle='#969fa7';ctx.fillRect(-22,28,15,34);ctx.fillRect(7,28,15,34);
+ // Roblox-style four-way movement arrows on the front of the torso.
+ ctx.save();ctx.translate(0,-2);ctx.strokeStyle='#e1f4ff';ctx.fillStyle='#e1f4ff';ctx.lineWidth=3;
+ const arrowMark=(ax,ay,bx,by)=>{
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+  const a=Math.atan2(by-ay,bx-ax);
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-7*Math.cos(a-.55),by-7*Math.sin(a-.55));ctx.lineTo(bx-7*Math.cos(a+.55),by-7*Math.sin(a+.55));ctx.closePath();ctx.fill();
+ };
+ arrowMark(0,5,0,-12);arrowMark(-4,0,-14,0);arrowMark(4,0,14,0);arrowMark(0,7,0,17);
+ ctx.restore();
+ // Selection box around the entire avatar, similar to a selected Roblox character.
+ ctx.strokeStyle='#1685ff';ctx.lineWidth=2.5;ctx.shadowColor='#1685ff';ctx.shadowBlur=12;
+ ctx.strokeRect(-56,-72,112,145);
  ctx.restore();
 }
 function draw(){
