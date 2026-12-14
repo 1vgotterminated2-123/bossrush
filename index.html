@@ -86,19 +86,80 @@ function ring(x,y,n,s,offset=0,c='#ff78c5'){for(let i=0;i<n;i++)bullet(x,y,offse
 function burst(x,y,c,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,5);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(15,35),c})}}
 function patterns(){
  const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
+ // Each phase has a distinct "spell card": layered, readable patterns with deliberate gaps.
  if(p===1){
-  if(t%48===0){aimed(x-22,y+16,3.0,'#ff77c7',5,.19);aimed(x+22,y+16,3.0,'#ff77c7',5,.19)}
-  if(t%125===0)ring(x,y+22,18,2.15,t*.025,'#73eaff');
-  if(t%210===0){for(let i=0;i<7;i++)bullet(rand(170,790),90,Math.PI/2+rand(-.18,.18),2.7,'#ffe18a',5)}
+  // Spell Card: Pond-Surface Mandala — slow rotating rings with a safe moving seam.
+  if(t%112===0){
+   const offset=t*.018;
+   for(let i=0;i<22;i++){
+    const a=offset+i*Math.PI*2/22;
+    if(i!==Math.floor((t/112)%22)) bullet(x,y,a,2.0,'#a8f2ff',5);
+   }
+  }
+  // Aimed triple fans: dodge sideways, then slip through the fan.
+  if(t%78===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let i=-3;i<=3;i++) bullet(x+(i*7),y+20,a+i*.105,2.9,'#d7ff9a',5);
+  }
+  // Drifting pond bubbles, staggered from alternating sides.
+  if(t%165===0){
+   const side=(Math.floor(t/165)%2===0)?-1:1;
+   for(let i=0;i<8;i++){
+    const bx=side<0?75+i*22:885-i*22;
+    bullet(bx,95,Math.PI/2+side*.16,1.9,'#ffe18a',6);
+   }
+  }
  }else if(p===2){
-  if(t%38===0){let a=Math.atan2(player.y-y,player.x-x);for(let i=0;i<7;i++)bullet(x,y,a+(i-3)*.105,3.1,'#ff70b8',5)}
-  if(t%105===0){ring(x,y,24,2.25,-t*.018,'#76eaff')}
-  if(t%170===0){for(let i=0;i<12;i++)bullet(120+i*65,0,Math.PI/2+Math.sin(t*.03+i)*.42,2.5,'#ffe18a',5)}
+  // Spell Card: Kelp Spiral — two interwoven spirals that tighten toward the player.
+  if(t%5===0){
+   const a=t*.095;
+   bullet(x,y,a,2.25,'#91f5a6',5);
+   bullet(x,y,a+Math.PI,2.25,'#91f5a6',5);
+  }
+  // Coral fan — three aimed fans, offset so the gaps keep moving.
+  if(t%92===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let i=-4;i<=4;i++) bullet(x,y,a+i*.13,3.0,'#ff9bcf',4.5);
+  }
+  // Vertical tide curtains with alternating openings.
+  if(t%190===0){
+   const gap=150+((Math.floor(t/190)%3)*250);
+   for(let col=0;col<13;col++){
+    const bx=80+col*67;
+    if(Math.abs(bx-gap)>95) bullet(bx,85,Math.PI/2,2.8,'#8deaff',5);
+   }
+  }
  }else{
-  if(t%29===0){aimed(x,y,3.5,'#ff5b9f',7,.17)}
-  if(t%82===0){ring(x,y,30,2.55,t*.035,'#76eaff')}
-  if(t%135===0){for(let i=0;i<9;i++){let a=Math.PI/2+(i-4)*.19;bullet(480+Math.cos(a)*330,35,Math.PI/2+Math.sin(t*.02+i)*.5,3.0,'#ffe18a',5)}}
-  if(t%220===0){ring(x,y,36,1.8,-t*.025,'#ff9cda')}
+  // Spell Card: THE GREEN ABYSS — a dense spiral lattice plus aimed bursts.
+  if(t%3===0){
+   const a=t*.075;
+   for(let arm=0;arm<3;arm++){
+    const ang=a+arm*Math.PI*2/3;
+    bullet(x,y,ang,2.35,'#9aff9e',4.5);
+   }
+  }
+  // Five-way aimed bursts with a delayed second wave.
+  if(t%74===0){
+   const a=Math.atan2(player.y-y,player.x-x);
+   for(let i=-2;i<=2;i++) bullet(x,y,a+i*.16,3.45,'#ff77bd',5);
+  }
+  // Rotating flower ring: inner and outer petals create alternating lanes.
+  if(t%138===0){
+   const off=t*.022;
+   for(let i=0;i<18;i++){
+    const a=off+i*Math.PI/9;
+    bullet(x,y,a,1.9,'#ffe58d',5);
+    bullet(x,y,a+Math.PI/18,3.0,'#8ceaff',3.5);
+   }
+  }
+  // Fast diagonal sweep, leaving a conspicuous central gap.
+  if(t%230===0){
+   const fromLeft=Math.floor(t/230)%2===0;
+   for(let i=0;i<11;i++){
+    const bx=fromLeft?80+i*28:880-i*28;
+    if(i<3||i>7) bullet(bx,90,fromLeft?Math.PI/2+.42:Math.PI/2-.42,3.1,'#d4ff9a',5);
+   }
+  }
  }
 }
 function hitPlayer(){
@@ -144,22 +205,22 @@ function drawBoss(){
  if(!boss)return;
  let x=boss.x,y=boss.y;
  // shadow
- ctx.save();ctx.translate(x,y);ctx.shadowColor='#ff66b6';ctx.shadowBlur=22;
+ ctx.save();ctx.translate(x,y);ctx.shadowColor='#73ff8c';ctx.shadowBlur=22;
  // fins
- ctx.fillStyle='#ed6aab';ctx.beginPath();ctx.moveTo(-23,5);ctx.quadraticCurveTo(-90,-38,-74,20);ctx.quadraticCurveTo(-55,46,-19,23);ctx.fill();
+ ctx.fillStyle='#58c878';ctx.beginPath();ctx.moveTo(-23,5);ctx.quadraticCurveTo(-90,-38,-74,20);ctx.quadraticCurveTo(-55,46,-19,23);ctx.fill();
  ctx.beginPath();ctx.moveTo(23,5);ctx.quadraticCurveTo(90,-38,74,20);ctx.quadraticCurveTo(55,46,19,23);ctx.fill();
  // tail
- ctx.fillStyle='#d94d9a';ctx.beginPath();ctx.moveTo(0,21);ctx.lineTo(-22,65);ctx.lineTo(0,55);ctx.lineTo(22,65);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#329c62';ctx.beginPath();ctx.moveTo(0,21);ctx.lineTo(-22,65);ctx.lineTo(0,55);ctx.lineTo(22,65);ctx.closePath();ctx.fill();
  // body
- let grad=ctx.createLinearGradient(0,-42,0,45);grad.addColorStop(0,'#ffd0e7');grad.addColorStop(.45,'#f47ab6');grad.addColorStop(1,'#a93c88');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,43,37,0,0,Math.PI*2);ctx.fill();
- ctx.shadowBlur=0;ctx.strokeStyle='#ffe4f2';ctx.lineWidth=2;ctx.stroke();
+ let grad=ctx.createLinearGradient(0,-42,0,45);grad.addColorStop(0,'#d7ffd0');grad.addColorStop(.42,'#70d978');grad.addColorStop(1,'#238b55');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,43,37,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='#d9ffe0';ctx.lineWidth=2;ctx.stroke();
  // scales
- for(let i=0;i<5;i++){ctx.strokeStyle='#ffb6d8';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(-17+i*9,7,8,.2,2.5);ctx.stroke()}ctx.globalAlpha=1;
+ for(let i=0;i<5;i++){ctx.strokeStyle='#a9f5b1';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(-17+i*9,7,8,.2,2.5);ctx.stroke()}ctx.globalAlpha=1;
  // face: determined fish energy
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-15,-9,9,0,Math.PI*2);ctx.arc(15,-9,9,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#18213b';ctx.beginPath();ctx.arc(-13,-8,4,0,Math.PI*2);ctx.arc(17,-8,4,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-14,-10,1.5,0,Math.PI*2);ctx.arc(16,-10,1.5,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#742b65';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,9,10,.2,Math.PI-.2);ctx.stroke();
+ ctx.strokeStyle='#155b43';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,9,10,.2,Math.PI-.2);ctx.stroke();
  // crown
  ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.moveTo(-24,-34);ctx.lineTo(-20,-53);ctx.lineTo(-8,-40);ctx.lineTo(0,-59);ctx.lineTo(9,-40);ctx.lineTo(22,-53);ctx.lineTo(25,-32);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0b4';ctx.stroke();
  ctx.restore();
