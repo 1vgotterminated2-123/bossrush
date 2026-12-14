@@ -41,7 +41,7 @@ button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
 <div id="shell">
 <canvas id="game" width="960" height="640"></canvas>
 <div id="hud">
- <div class="topline"><div><div class="brand">MY DOOM TOWER</div><div style="color:#8095c5;margin-top:4px">BOSS RUSH // FLOOR 01</div></div><div class="stage" id="stageName">THE ABYSSAL AUDIENCE<br><span style="color:#667da9">BOSS RUSH // 1 OF 4</span></div></div>
+ <div class="topline"><div><div class="brand">MY DOOM TOWER</div><div style="color:#8095c5;margin-top:4px">BOSS RUSH // FLOOR 01</div></div><div class="stage" id="stageName">THE ABYSSAL AUDIENCE<br><span style="color:#667da9">BOSS RUSH // 1 OF 5</span></div></div>
  <div class="bossbox"><div class="bossname" id="bossName">NOTFISH</div><div class="bar"><div id="bossFill"></div></div><div id="phase">SPELL 1 — POND-SURFACE MANDALA</div></div>
  <div class="stats">LIVES <b id="lives">3</b>　BOMBS <b id="bombs">2</b><br>SCORE <b id="score">000000</b></div>
  <div id="hint">MOVE: WASD / ARROWS<br>FOCUS: SHIFT　SHOOT: Z<br>BOMB: X　PAUSE: P</div>
@@ -50,15 +50,16 @@ button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
 <div id="overlay"><div class="panel">
  <div class="eyebrow">MY DOOM TOWER PRESENTS</div>
  <h1>THE BOSS<br>RUSH</h1>
- <div class="subtitle">Four guardians stand between you and the tower.<br>Defeat them all. Try not to get skewered.</div>
+ <div class="subtitle">Five guardians stand between you and the tower.<br>Defeat them all. Try not to get skewered.</div>
  <div class="menuChoices" id="bossChoices">
   <button type="button" data-boss="rush" class="selected">FULL BOSS RUSH</button>
   <button type="button" data-boss="0">NOTFISH</button>
   <button type="button" data-boss="1">NEONTIOUS</button>
   <button type="button" data-boss="2">PLEB</button>
   <button type="button" data-boss="3">MAX</button>
+  <button type="button" data-boss="4">PLOP</button>
  </div>
- <div id="selectionInfo">All four bosses, in order. Choose one to practice.</div>
+ <div id="selectionInfo">All five bosses, in order. Choose one to practice.</div>
  <button id="start">ENTER THE TOWER</button>
  <div class="small">MOVE: WASD / ARROWS · FOCUS: SHIFT · SHOOT: Z<br>BOMB: X · PAUSE: P</div>
 </div></div>
@@ -76,23 +77,25 @@ function setupBoss(index){
   ? {x:480,y:170,hp:1450,max:1450,r:36,age:0,phase:1,phase3Start:0,dead:false}
   : index===1
    ? {x:480,y:155,hp:2300,max:2300,r:43,age:0,phase:1,phase3Start:0,dead:false}
+   : index===4
+    ? {x:480,y:150,hp:5200,max:5200,r:40,age:0,phase:1,phase3Start:0,dead:false}
    : index===3
-    ? {x:480,y:150,hp:4600,max:4600,r:42,age:0,phase:1,phase3Start:0,dead:false}
+    ? {x:480,y:150,hp:3200,max:3200,r:42,age:0,phase:1,phase3Start:0,dead:false}
     : {x:480,y:150,hp:4300,max:4300,r:48,age:0,phase:1,phase3Start:0,dead:false};
- const names=['NotFish','Neontious','Pleb','Max'];
- const arenas=['THE ABYSSAL AUDIENCE','STEEPLE OF GREEN ARROW','THE DROWSY CANOPY','THE OVERDRIVE ARENA'];
- const stageColors=['#667da9','#8ebf91','#c49a6c','#ff9d42'];
- const fills=['linear-gradient(90deg,#ff559c,#ffb1d5)','linear-gradient(90deg,#b8efb4,#e4ffd9)','linear-gradient(90deg,#9a6038,#e0b77c)','linear-gradient(90deg,#ff6a00,#ffc14d)'];
- const glows=['#ff72bd','#b9f5b0','#c9965d','#ff8a1f'];
+ const names=['NotFish','Neontious','Pleb','Max','Plop'];
+ const arenas=['THE ABYSSAL AUDIENCE','STEEPLE OF GREEN ARROW','THE DROWSY CANOPY','THE OVERDRIVE ARENA','THE GILDED SANCTUM'];
+ const stageColors=['#667da9','#8ebf91','#c49a6c','#ff9d42','#e8c766'];
+ const fills=['linear-gradient(90deg,#ff559c,#ffb1d5)','linear-gradient(90deg,#b8efb4,#e4ffd9)','linear-gradient(90deg,#9a6038,#e0b77c)','linear-gradient(90deg,#ff6a00,#ffc14d)','linear-gradient(90deg,#d4a82f,#fffbe8)'];
+ const glows=['#ff72bd','#b9f5b0','#c9965d','#ff8a1f','#ffd766'];
  $('bossName').textContent=names[index];
- $('stageName').innerHTML=arenas[index]+'<br><span style="color:'+stageColors[index]+'">BOSS RUSH // '+(index+1)+' OF 4</span>';
+ $('stageName').innerHTML=arenas[index]+'<br><span style="color:'+stageColors[index]+'">BOSS RUSH // '+(index+1)+' OF 5</span>';
  $('bossFill').style.background=fills[index];
  $('bossFill').style.boxShadow='0 0 10px '+glows[index];
 }
 function reset(){
  frame=0;score=0;lives=4;bombs=3;invuln=120;shake=0;paused=false;keys={};bullets=[];shots=[];particles=[];
  player={x:480,y:545,r:5,speed:4.5,focus:false,cool:0};
- setupBoss(selectedBoss==='rush'?0:Number(selectedBoss));updateHud();announce(['NOTFISH AWAKENS','NEONTIOUS AWAKENS','PLEB AWAKENS','MAX AWAKENS'][bossIndex]);
+ setupBoss(selectedBoss==='rush'?0:Number(selectedBoss));updateHud();announce(['NOTFISH AWAKENS','NEONTIOUS AWAKENS','PLEB AWAKENS','MAX AWAKENS','PLOP AWAKENS'][bossIndex]);
 }
 function updateHud(){
  $('lives').textContent=lives;$('bombs').textContent=bombs;$('score').textContent=String(score).padStart(6,'0');
@@ -102,13 +105,15 @@ function updateHud(){
   ['','SPELL CARD: POND-SURFACE MANDALA','SPELL CARD: KELP SPIRAL','SPELL CARD: THE GREEN ABYSS'],
   ['','ARROW FORMATION: GREEN RAIN','ARROW FORMATION: CROSSWIND','ARROW FORMATION: VERDANT STORM'],
   ['','NAP TIME: DROWSY DRIFT','SLOW JAM: SLEEPWALKER SPIRAL','FINAL YAWN: AVALANCHE OF DOZING DOOM'],
-  ['','OVERDRIVE: SPEED DEMON','OVERDRIVE: COMBO BREAKER','OVERDRIVE: MAXIMUM MAX']
+  ['','OVERDRIVE: SPEED DEMON','OVERDRIVE: COMBO BREAKER','OVERDRIVE: MAXIMUM MAX'],
+  ['','GRAND SPELL: GILDED SIGILS','GRAND SPELL: STARFALL','FINAL SPELL: WHITE ECLIPSE']
  ];
  const phaseNames=[
   ['','SPELL 1 — POND-SURFACE MANDALA','SPELL 2 — KELP SPIRAL','SPELL 3 — THE GREEN ABYSS'],
   ['','ARROW 1 — GREEN RAIN','ARROW 2 — CROSSWIND','ARROW 3 — VERDANT STORM'],
   ['','NAP 1 — DROWSY DRIFT','NAP 2 — SLEEPWALKER SPIRAL','NAP 3 — AVALANCHE OF DOZING DOOM'],
-  ['','MAX 1 — SPEED DEMON','MAX 2 — COMBO BREAKER','MAX 3 — MAXIMUM MAX']
+  ['','MAX 1 — SPEED DEMON','MAX 2 — COMBO BREAKER','MAX 3 — MAXIMUM MAX'],
+  ['','SPELL 1 — GILDED SIGILS','SPELL 2 — STARFALL','SPELL 3 — WHITE ECLIPSE']
  ];
  if(p!==boss.phase){
   boss.phase=p;if(p===3)boss.phase3Start=boss.age;
@@ -121,8 +126,8 @@ $('start').onclick=start;
 document.querySelectorAll('[data-boss]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedBoss=btn.dataset.boss;
  document.querySelectorAll('[data-boss]').forEach(b=>b.classList.toggle('selected',b===btn));
- $('selectionInfo').textContent=selectedBoss==='rush'?'All four bosses, in order. Choose one to practice.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':selectedBoss==='1'?'Challenge Neontious in the Steeple of Green Arrow.':selectedBoss==='2'?'Face Pleb in The Drowsy Canopy.':'Survive Max in the Overdrive Arena.';
- $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(['NOTFISH','NEONTIOUS','PLEB','MAX'][Number(selectedBoss)]);
+ $('selectionInfo').textContent=selectedBoss==='rush'?'All five bosses, in order. Choose one to practice.':selectedBoss==='0'?'Practice NotFish in The Abyssal Audience.':selectedBoss==='1'?'Challenge Neontious in the Steeple of Green Arrow.':selectedBoss==='2'?'Face Pleb in The Drowsy Canopy.':selectedBoss==='3'?'Survive Max in the Overdrive Arena.':'Duel Plop in the Gilded Sanctum. Very hard.';
+ $('start').textContent=selectedBoss==='rush'?'ENTER THE TOWER':'FIGHT '+(['NOTFISH','NEONTIOUS','PLEB','MAX','PLOP'][Number(selectedBoss)]);
 }));
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'&&state==='playing')paused=!paused;if(e.key.toLowerCase()==='x'&&state==='playing')useBomb()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -140,6 +145,7 @@ function patterns(){
  if(bossIndex===1){neontiousPatterns();return}
  if(bossIndex===2){plebPatterns();return}
  if(bossIndex===3){maxPatterns();return}
+ if(bossIndex===4){plopPatterns();return}
  const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
  if(p===3 && t<boss.phase3Start+90)return;
  // Each phase has a distinct "spell card": layered, readable patterns with deliberate gaps.
@@ -352,25 +358,44 @@ function plebPatterns(){
 function maxPatterns(){
  const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
  if(t<60||(p===3&&t<boss.phase3Start+75))return;
- const aim=Math.atan2(player.y-y,player.x-x);
- // Rapid aimed volleys run through every phase.
- if(t%(p===3?38:48)===0)for(let i=-2;i<=2;i++)bullet(x,y,aim+i*.13,4.6,'#ff8a1f',5);
- // Fast rings with a gap.
- if(t%(p===1?90:110)===0){
-  const gap=Math.floor(t/90)%24;
-  for(let i=0;i<24;i++)if((i-gap+24)%24>3)bullet(x,y,i*Math.PI/12,3.5,'#ffc14d',4.5);
- }
+ // Max swaps between signature moves every few seconds.
+ const c=t%160,n=Math.floor(t/160),move=n%3,aim=Math.atan2(player.y-y,player.x-x);
+ const add=(bx,by,a,sp,col,rad,extra)=>{bullet(bx,by,a,sp,col,rad);Object.assign(bullets[bullets.length-1],extra)};
+ const boomerang=()=>{for(let i=0;i<20;i++){const a=i*Math.PI/10+n*.2,sp=5.2;add(x,y,a,sp,'#ffc14d',6,{kind:'boom',ax:Math.cos(a)*sp/55,ay:Math.sin(a)*sp/55})}};
+ const brickDrop=()=>{const gx=clamp(player.x+(Math.floor(t/40)%2?110:-110),90,870);for(let bx=40;bx<W;bx+=62)if(Math.abs(bx-gx)>65)add(bx,70,Math.PI/2,4.6,'#ff6a00',9,{shape:'block'})};
+ const lagSpike=()=>{for(let i=0;i<10;i++)add(x,y,i*Math.PI/5+t*.02,4.5,'#fff1c2',6,{kind:'lag'})};
+ const oofBomb=()=>add(x,y,aim,4,'#ff3d00',15,{kind:'oof'});
+ const bouncers=()=>{for(const a of [.25,.55,.9])for(let side of [-1,1])add(x,y,Math.PI/2+side*(a+.2),5,'#ffe18a',6,{kind:'bounce'})};
+ const clap=()=>{const gy=clamp(player.y+(n%2?95:-95),160,540);for(let by=95;by<H;by+=36)if(Math.abs(by-gy)>60){add(8,by,0,4,'#ff8a1f',8,{shape:'block'});add(952,by,Math.PI,4,'#ff8a1f',8,{shape:'block'})}};
  if(p===1){
-  // Speed streams from both hands.
-  if(t%180<48&&t%6===0)for(let side of [-1,1])bullet(x+side*42,y,Math.atan2(player.y-y,player.x-x-side*42),5.4,'#fff1c2',4);
+  if(move===0&&c%45===0)boomerang();
+  if(move===1&&c%40===0&&c<120)brickDrop();
+  if(move===2&&c%12===0&&c<96)for(let side of [-1,1])add(x+side*42,y,Math.atan2(player.y-y,player.x-x-side*42),5.6,'#fff1c2',4.5);
  }else if(p===2){
-  if(t%7===0){const a=t*.071;for(let k=0;k<3;k++)bullet(x,y,a+k*Math.PI*2/3,3.3,'#ff6a00',4.5)}
-  if(t%135===0){const gap=2+Math.floor(t/135)%10;for(let i=0;i<14;i++)if(Math.abs(i-gap)>1)bullet(70+i*64,78,Math.PI/2,4.2,'#ffe18a',5)}
+  if(move===0&&c%35===0&&c<110)lagSpike();
+  if(move===1&&c%45===0&&c<100)oofBomb();
+  if(move===2&&c===20)clap();
+  if(c%55===0)for(let i=-1;i<=1;i++)bullet(x,y,aim+i*.18,4.8,'#ff8a1f',5);
  }else{
-  if(t%8===0){const a=Math.sin(t*.011)*4;for(let k=0;k<5;k++)bullet(x,y,a+k*Math.PI*2/5,3.6,'#ff6a00',4.5)}
-  if(t%150===0)for(let row=0;row<4;row++){const left=row%2===0;bullet(left?8:952,230+row*95,left?0:Math.PI,4.8,'#fff1c2',6)}
-  if(t%170<40&&t%8===0)bullet(x,y,aim,6,'#ffe18a',7);
+  if(move===0){if(c%32===0&&c<110)bouncers();if(c===80)lagSpike()}
+  if(move===1){if(c===10||c===100)clap();if(c%50===25)oofBomb()}
+  if(move===2){if(c%48===0&&c<110)brickDrop();if(c%60===30)boomerang()}
+  if(c%40===0)for(let i=-1;i<=1;i++)bullet(x,y,aim+i*.2,5.2,'#ff8a1f',5);
  }
+}
+// Special movement for Max's bullets. Returns true when the bullet should be removed.
+function maxBehave(b){
+ if(b.kind==='boom'){b.vx-=b.ax;b.vy-=b.ay}
+ else if(b.kind==='lag'){
+  if(b.age===30){b.vx=0;b.vy=0}
+  if(b.age===70){const a=Math.atan2(player.y-b.y,player.x-b.x);b.vx=Math.cos(a)*6;b.vy=Math.sin(a)*6}
+ }else if(b.kind==='bounce'){
+  if((b.x<10&&b.vx<0)||(b.x>W-10&&b.vx>0)){b.vx*=-1;b.kind=null}
+ }else if(b.kind==='oof'&&b.age===45){
+  for(let i=0;i<14;i++)bullet(b.x,b.y,i*Math.PI/7,3.8,'#ffc14d',5);
+  burst(b.x,b.y,'#ff8a1f',14);return true;
+ }
+ return false;
 }
 function drawMax(){
  ctx.save();ctx.translate(boss.x,boss.y);
@@ -384,6 +409,53 @@ function drawMax(){
  // Face
  box('#2b1605',-10,-57,5,7);box('#2b1605',5,-57,5,7);
  ctx.strokeStyle='#2b1605';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,-48,8,.25,Math.PI-.25);ctx.stroke();
+ ctx.restore();
+}
+function plopPatterns(){
+ const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
+ if(t<60||(p===3&&t<boss.phase3Start+90))return;
+ const aim=Math.atan2(player.y-y,player.x-x);
+ const add=(bx,by,a,sp,col,rad,kind)=>{bullet(bx,by,a,sp,col,rad);bullets[bullets.length-1].kind=kind};
+ // Sigil: a circle of runes that freezes, then all lunge at the player.
+ const sigil=n=>{for(let i=0;i<n;i++)add(x,y,i*Math.PI*2/n+t*.01,4,'#ffd766',6,'lag')};
+ // Starfall: golden stars rain down, leaving random-looking narrow gaps.
+ const starfall=()=>{for(let i=0;i<12;i++)bullet(40+i*80+(t*7)%70,70,Math.PI/2+Math.sin(t*.03)*.18,3.8,'#fff1b8',6)};
+ const spiral=(arms,dir,col,sp)=>{for(let k=0;k<arms;k++)bullet(x,y,dir*t*.047+k*Math.PI*2/arms,sp,col,4.5)};
+ const fan=n=>{for(let i=-n;i<=n;i++)bullet(x,y,aim+i*.12,4.8,'#ffffff',5)};
+ if(p===1){
+  if(t%8===0)spiral(4,1,'#ffffff',3);
+  if(t%110===0)sigil(16);
+  if(t%70===0)fan(3);
+ }else if(p===2){
+  if(t%30===0)starfall();
+  if(t%10===0){spiral(3,1,'#ffd766',3.2);spiral(3,-1,'#ffffff',2.6)}
+  if(t%95===0)fan(4);
+  if(t%220===110)add(x,y,aim,4,'#ffc933',15,'oof');
+ }else{
+  if(t%9===0){spiral(5,1,'#ffffff',3.1);}
+  if(t%18===0)spiral(4,-1,'#ffd766',2.4);
+  if(t%150===0)sigil(20);
+  if(t%85===0)fan(4);
+  if(t%55===0)starfall();
+  if(t%200===100)for(const side of [-1,1])add(x,y,Math.PI/2+side*1.1,5,'#ffc933',8,'bounce');
+ }
+}
+function drawPlop(){
+ ctx.save();ctx.translate(boss.x,boss.y);
+ ctx.shadowColor='#ffd766';ctx.shadowBlur=24;
+ const shape=(c,pts)=>{ctx.fillStyle=c;ctx.strokeStyle='#d4a82f';ctx.lineWidth=3;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();ctx.stroke()};
+ shape('#f8f6ee',[[-20,-10],[20,-10],[46,62],[-46,62]]);ctx.shadowBlur=0;
+ shape('#d4a82f',[[-5,-8],[5,-8],[8,60],[-8,60]]);
+ // Face and beard
+ ctx.fillStyle='#f1c9a5';ctx.beginPath();ctx.arc(0,-24,18,0,Math.PI*2);ctx.fill();
+ shape('#ffffff',[[-18,-20],[0,-12],[18,-20],[0,24]]);
+ ctx.fillStyle='#211a38';ctx.fillRect(-9,-30,4,5);ctx.fillRect(5,-30,4,5);
+ // Pointed hat
+ shape('#ffffff',[[-23,-38],[6,-92],[23,-38]]);
+ shape('#d4a82f',[[-36,-39],[36,-39],[32,-31],[-32,-31]]);
+ // Staff with a glowing orb
+ ctx.strokeStyle='#d4a82f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(48,62);ctx.lineTo(48,-38);ctx.stroke();
+ ctx.shadowColor='#ffd766';ctx.shadowBlur=20;ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(48,-48,10+Math.sin(frame*.1)*1.5,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 function hitPlayer(){
@@ -402,13 +474,14 @@ function hitPlayer(){
 }
 function showEnd(win){
  $('overlay').classList.remove('hidden');
- $('overlay').innerHTML=`<div class="panel"><div class="eyebrow">${win?'BOSS DEFEATED':'TOWER CLAIMED ANOTHER VICTIM'}</div><h1>${win?'TOWER<br>CONQUERED':bossIndex===3?'YOU GOT<br>MAXED OUT':'YOU GOT<br>OUTSLOWED'}</h1><div class="subtitle">${win?'NotFish, Neontious, Pleb, and Max have all fallen. The Boss Rush is complete.':'The guardians win this round. The tower is still waiting.'}<br>FINAL SCORE: ${String(score).padStart(6,'0')}</div><button id="again"> ${win?'RUN IT BACK':'TRY AGAIN'} </button><div class="small">All four guardians have been added to the Boss Rush.</div></div>`;
+ $('overlay').innerHTML=`<div class="panel"><div class="eyebrow">${win?'BOSS DEFEATED':'TOWER CLAIMED ANOTHER VICTIM'}</div><h1>${win?'TOWER<br>CONQUERED':bossIndex===4?'YOU GOT<br>PLOPPED':bossIndex===3?'YOU GOT<br>MAXED OUT':'YOU GOT<br>OUTSLOWED'}</h1><div class="subtitle">${win?'NotFish, Neontious, Pleb, Max, and Plop have all fallen. The Boss Rush is complete.':'The guardians win this round. The tower is still waiting.'}<br>FINAL SCORE: ${String(score).padStart(6,'0')}</div><button id="again"> ${win?'RUN IT BACK':'TRY AGAIN'} </button><div class="small">All five guardians have been added to the Boss Rush.</div></div>`;
  $('again').onclick=start;
 }
 function update(){
  if(state!=='playing'||paused)return;frame++;boss.age++;
  if(bossIndex===0){boss.x=480+Math.sin(boss.age*.012)*205;boss.y=160+Math.sin(boss.age*.025)*22}
  else if(bossIndex===1){boss.x=480+Math.sin(boss.age*.009)*175;boss.y=145+Math.sin(boss.age*.025)*22}
+ else if(bossIndex===4){const k=Math.floor(boss.age/240)%4;boss.x+=([480,230,730,480][k]-boss.x)*.08;boss.y=150+Math.sin(boss.age*.03)*14}
  else if(bossIndex===3){boss.x=480+Math.sin(boss.age*.021)*250;boss.y=150+Math.sin(boss.age*.043)*35}
  else{boss.x=480+Math.sin(boss.age*.0032)*105;boss.y=148+Math.sin(boss.age*.006)*10}
  player.focus=!!keys.shift;let sp=player.focus?player.speed*.48:player.speed;
@@ -418,14 +491,23 @@ function update(){
  if(player.cool>0)player.cool--;
  if((keys.z||keys[' '])&&player.cool<=0){player.cool=player.focus?7:9;shots.push({x:player.x-9,y:player.y-13,vy:-10,damage:9},{x:player.x+9,y:player.y-13,vy:-10,damage:9});if(player.focus)shots.push({x:player.x,y:player.y-18,vy:-12,damage:6})}
  patterns();
- for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex<3&&selectedBoss==='rush'){const defeated=['NOTFISH','NEONTIOUS','PLEB','MAX'][bossIndex];const next=bossIndex+1;const burstColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735'],['#ff7a00','#ffc14d','#fff1c2']][bossIndex];for(let j=0;j<100;j++)burst(boss.x,boss.y,burstColors[j%3],3);bullets=[];shots=[];setupBoss(next);invuln=150;player.x=480;player.y=545;updateHud();announce(defeated+' DEFEATED — '+['NEONTIOUS','PLEB','MAX'][bossIndex]+' APPROACHES');return}else{state='won';score+=10000;const winColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735'],['#ff7a00','#ffc14d','#fff1c2']][bossIndex];for(let j=0;j<180;j++)burst(boss.x,boss.y,winColors[j%3],3);updateHud();showEnd(true);return}}}}
- for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){hitPlayer();break}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;if(bossIndex<4&&selectedBoss==='rush'){const defeated=['NOTFISH','NEONTIOUS','PLEB','MAX','PLOP'][bossIndex];const next=bossIndex+1;const burstColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735'],['#ff7a00','#ffc14d','#fff1c2'],['#ffffff','#ffd766','#fff1b8']][bossIndex];for(let j=0;j<100;j++)burst(boss.x,boss.y,burstColors[j%3],3);bullets=[];shots=[];setupBoss(next);invuln=150;player.x=480;player.y=545;updateHud();announce(defeated+' DEFEATED — '+['NEONTIOUS','PLEB','MAX','PLOP'][bossIndex]+' APPROACHES');return}else{state='won';score+=10000;const winColors=[['#ff72bd','#7cf7ff','#ffe18a'],['#c9f7bd','#e5ffd9','#a9e99e'],['#c89563','#edc995','#8b5735'],['#ff7a00','#ffc14d','#fff1c2'],['#ffffff','#ffd766','#fff1b8']][bossIndex];for(let j=0;j<180;j++)burst(boss.x,boss.y,winColors[j%3],3);updateHud();showEnd(true);return}}}}
+ for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.kind&&maxBehave(b)){bullets.splice(i,1);continue}if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){hitPlayer();break}}
  if(invuln>0)invuln--;if(toastTimer>0){toastTimer--;if(!toastTimer)$('toast').style.opacity=0}
  if(frame%60===0)updateHud();
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.life--;if(p.life<=0)particles.splice(i,1)}
  if(shake>0)shake*=.85;
 }
 function drawBackground(){
+ if(bossIndex===4){
+  ctx.fillStyle='#100d24';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#d4a82f';ctx.lineWidth=2;ctx.globalAlpha=.25;
+  for(const rad of [110,190,270]){
+   ctx.beginPath();ctx.arc(480,320,rad,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<8;i++){const a=i*Math.PI/4+frame*.002*(rad===190?-1:1);ctx.strokeRect(480+Math.cos(a)*rad-5,320+Math.sin(a)*rad-5,10,10)}
+  }
+  ctx.globalAlpha=1;return;
+ }
  if(bossIndex===3){
   ctx.fillStyle='#170b04';ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='#4a2408';ctx.lineWidth=2;
@@ -483,6 +565,7 @@ function drawBoss(){
  if(bossIndex===1){drawNeontious();return;}
  if(bossIndex===2){drawPleb();return;}
  if(bossIndex===3){drawMax();return;}
+ if(bossIndex===4){drawPlop();return;}
  let x=boss.x,y=boss.y;
  // shadow
  ctx.save();ctx.translate(x,y);ctx.shadowColor='#73ff8c';ctx.shadowBlur=22;
@@ -590,6 +673,9 @@ function draw(){
    ctx.fillStyle='#17351d';ctx.strokeStyle='#102817';ctx.lineWidth=2;
    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-3,-5);ctx.lineTo(-1,-1.5);ctx.lineTo(-9,-1.5);ctx.lineTo(-9,1.5);ctx.lineTo(-1,1.5);ctx.lineTo(-3,5);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.fillStyle='#efffeb';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-2,-2.7);ctx.lineTo(-1,-.8);ctx.lineTo(-7,-.8);ctx.lineTo(-7,.8);ctx.lineTo(-1,.8);ctx.lineTo(-2,2.7);ctx.closePath();ctx.fill();
+  }else if(b.shape==='block'){
+   ctx.shadowColor=b.c;ctx.shadowBlur=7;
+   ctx.fillStyle=b.c;ctx.fillRect(-b.r,-b.r,b.r*2,b.r*2);ctx.strokeStyle='#fff1c2';ctx.lineWidth=2;ctx.strokeRect(-b.r,-b.r,b.r*2,b.r*2);
   }else{
    ctx.shadowColor=b.c;ctx.shadowBlur=7;
    ctx.fillStyle='#102018';ctx.beginPath();ctx.arc(0,0,b.r+1.2,0,Math.PI*2);ctx.fill();
