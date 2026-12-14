@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY DOOM TOWER — Boss Rush: The First Fish</title>
+<style>
+:root{--cyan:#7cf7ff;--pink:#ff72bd;--gold:#ffe18a;--ink:#090b18}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050611;color:#eafaff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#17203c 0%,#080a18 55%,#02030a 100%)}
+#shell{position:relative;width:min(100vw, calc(100vh * 1.5));aspect-ratio:3/2;max-height:100vh;border:1px solid #52618d;box-shadow:0 0 50px #536dff33,0 0 110px #080b20;overflow:hidden;background:#080d20}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}
+.topline{position:absolute;top:3.2%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:flex-start;font-size:clamp(9px,1.15vw,15px);letter-spacing:.12em}
+.brand{color:var(--gold);font-weight:bold}.stage{color:#9cb8df;text-align:right}
+.bossbox{position:absolute;top:10%;left:19%;width:62%;text-align:center}
+.bossname{font-size:clamp(10px,1.25vw,16px);letter-spacing:.24em;color:#fff;margin-bottom:7px}
+.bar{height:10px;border:1px solid #b5d8f7;background:#0b1023;padding:2px;box-shadow:0 0 12px #68dfff44}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff559c,#ffb1d5);box-shadow:0 0 10px #ff72bd;transition:width .12s}
+#phase{font-size:clamp(8px,.9vw,12px);color:#b9c8e8;margin-top:5px;letter-spacing:.18em}
+.stats{position:absolute;bottom:3%;left:3%;font-size:clamp(9px,1.05vw,14px);line-height:1.8;color:#d8e9ff}
+.stats b{color:var(--gold)}
+#hint{position:absolute;bottom:3%;right:3%;text-align:right;color:#9eadd0;font-size:clamp(8px,.9vw,12px);line-height:1.7}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#080b1acc,#080b1aee);text-align:center;padding:5%;pointer-events:auto}
+.panel{max-width:650px}
+.eyebrow{color:var(--pink);letter-spacing:.35em;font-size:clamp(9px,1vw,13px)}
+h1{font-size:clamp(28px,5vw,64px);line-height:.95;margin:14px 0;color:#fff;text-shadow:0 0 22px #ff5aab88;letter-spacing:-.06em}
+.subtitle{color:#b9d5f4;font-size:clamp(11px,1.3vw,16px);line-height:1.7}
+button{margin-top:24px;border:1px solid #9beeff;background:#152747;color:#eaffff;padding:13px 25px;font: bold 13px ui-monospace,monospace;letter-spacing:.2em;cursor:pointer;box-shadow:0 0 18px #68dfff44}
+button:hover{background:#24436e;box-shadow:0 0 25px #68dfff99}
+.small{color:#8295bd;font-size:11px;line-height:1.8;margin-top:18px}
+.hidden{display:none!important}
+#toast{position:absolute;top:23%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(12px,1.8vw,22px);letter-spacing:.2em;text-shadow:0 0 15px #ff72bd;opacity:0;transition:opacity .2s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="shell">
+<canvas id="game" width="960" height="640"></canvas>
+<div id="hud">
+ <div class="topline"><div><div class="brand">MY DOOM TOWER</div><div style="color:#8095c5;margin-top:4px">BOSS RUSH // FLOOR 01</div></div><div class="stage">THE ABYSSAL AUDIENCE<br><span style="color:#667da9">ONE BOSS. NO MERCY.</span></div></div>
+ <div class="bossbox"><div class="bossname">THE FISH — “LORD GULP”</div><div class="bar"><div id="bossFill"></div></div><div id="phase">PHASE 1 — UNWELCOME SPLASH</div></div>
+ <div class="stats">LIVES <b id="lives">3</b>　BOMBS <b id="bombs">2</b><br>SCORE <b id="score">000000</b></div>
+ <div id="hint">MOVE: WASD / ARROWS<br>FOCUS: SHIFT　SHOOT: Z<br>BOMB: X　PAUSE: P</div>
+ <div id="toast"></div>
+</div>
+<div id="overlay"><div class="panel">
+ <div class="eyebrow">MY DOOM TOWER PRESENTS</div>
+ <h1>THE FIRST<br>FISH</h1>
+ <div class="subtitle">The Boss Rush begins at the top of a tower that should not exist.<br>Unfortunately, the first guardian is a fish. He is taking this very seriously.</div>
+ <button id="start">ENTER THE TOWER</button>
+ <div class="small">A precise bullet-hell encounter. Stay moving. Find the gaps.<br>Only the first boss is available. The rest of the rush is sealed.</div>
+</div></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=640;
+const $=id=>document.getElementById(id);
+let state='title',keys={},player,bullets=[],shots=[],particles=[],boss,frame=0,score=0,lives=3,bombs=2,invuln=0,shake=0,paused=false,toastTimer=0;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function announce(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=90}
+function reset(){
+ frame=0;score=0;lives=3;bombs=2;invuln=100;shake=0;bullets=[];shots=[];particles=[];
+ player={x:480,y:545,r:5,speed:4.1,focus:false,cool:0};
+ boss={x:480,y:170,hp:1800,max:1800,r:36,age:0,phase:1,pattern:0,dead:false};
+ updateHud();announce('LORD GULP AWAKENS');
+}
+function updateHud(){
+ $('lives').textContent=lives;$('bombs').textContent=bombs;$('score').textContent=String(score).padStart(6,'0');
+ $('bossFill').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%';
+ const p=boss.hp>1200?1:boss.hp>650?2:3;
+ if(p!==boss.phase){boss.phase=p;announce(['','PHASE 1','PHASE 2 — THE TIDAL TANTRUM','PHASE 3 — TOTAL FISHERY'][p]);}
+ $('phase').textContent=['','PHASE 1 — UNWELCOME SPLASH','PHASE 2 — THE TIDAL TANTRUM','PHASE 3 — TOTAL FISHERY'][boss.phase];
+}
+function start(){reset();state='playing';$('overlay').classList.add('hidden')}
+$('start').onclick=start;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'&&state==='playing')paused=!paused;if(e.key.toLowerCase()==='x'&&state==='playing')useBomb()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function useBomb(){
+ if(bombs<=0||state!=='playing')return;bombs--;bullets=[];boss.hp-=145;score+=500;invuln=100;shake=16;
+ for(let i=0;i<90;i++){let a=rand(0,Math.PI*2),s=rand(2,9);particles.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:45,c:'#9dfaff'})}
+ announce('DOOM BOMB!');updateHud();
+}
+function bullet(x,y,a,s,c='#ff78c5',r=5){bullets.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r,c,age:0})}
+function aimed(x,y,s,c,n=1,spread=.12){let a=Math.atan2(player.y-y,player.x-x);for(let i=0;i<n;i++)bullet(x,y,a+(i-(n-1)/2)*spread,s,c)}
+function ring(x,y,n,s,offset=0,c='#ff78c5'){for(let i=0;i<n;i++)bullet(x,y,offset+i*Math.PI*2/n,s,c,4.5)}
+function burst(x,y,c,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,5);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(15,35),c})}}
+function patterns(){
+ const t=boss.age,p=boss.phase,x=boss.x,y=boss.y;
+ if(p===1){
+  if(t%48===0){aimed(x-22,y+16,3.0,'#ff77c7',5,.19);aimed(x+22,y+16,3.0,'#ff77c7',5,.19)}
+  if(t%125===0)ring(x,y+22,18,2.15,t*.025,'#73eaff');
+  if(t%210===0){for(let i=0;i<7;i++)bullet(rand(170,790),90,Math.PI/2+rand(-.18,.18),2.7,'#ffe18a',5)}
+ }else if(p===2){
+  if(t%38===0){let a=Math.atan2(player.y-y,player.x-x);for(let i=0;i<7;i++)bullet(x,y,a+(i-3)*.105,3.1,'#ff70b8',5)}
+  if(t%105===0){ring(x,y,24,2.25,-t*.018,'#76eaff')}
+  if(t%170===0){for(let i=0;i<12;i++)bullet(120+i*65,0,Math.PI/2+Math.sin(t*.03+i)*.42,2.5,'#ffe18a',5)}
+ }else{
+  if(t%29===0){aimed(x,y,3.5,'#ff5b9f',7,.17)}
+  if(t%82===0){ring(x,y,30,2.55,t*.035,'#76eaff')}
+  if(t%135===0){for(let i=0;i<9;i++){let a=Math.PI/2+(i-4)*.19;bullet(480+Math.cos(a)*330,35,Math.PI/2+Math.sin(t*.02+i)*.5,3.0,'#ffe18a',5)}}
+  if(t%220===0){ring(x,y,36,1.8,-t*.025,'#ff9cda')}
+ }
+}
+function hitPlayer(){
+ if(invuln>0)return;lives--;invuln=145;shake=12;bullets=[];burst(player.x,player.y,'#9dfaff',30);updateHud();
+ if(lives<=0){state='dead';showEnd(false)}
+}
+function showEnd(win){
+ $('overlay').classList.remove('hidden');
+ $('overlay').innerHTML=`<div class="panel"><div class="eyebrow">${win?'BOSS DEFEATED':'TOWER CLAIMED ANOTHER VICTIM'}</div><h1>${win?'FISH<br>FRIED':'YOU GOT<br>GULPED'}</h1><div class="subtitle">${win?'Lord Gulp has been removed from the guest list. The rest of the Boss Rush remains sealed.':'The first guardian wins this round. The tower is still waiting.'}<br>FINAL SCORE: ${String(score).padStart(6,'0')}</div><button id="again"> ${win?'RUN IT BACK':'TRY AGAIN'} </button><div class="small">Only Lord Gulp is available in this build.</div></div>`;
+ $('again').onclick=start;
+}
+function update(){
+ if(state!=='playing'||paused)return;frame++;boss.age++;
+ boss.x=480+Math.sin(boss.age*.012)*205;boss.y=160+Math.sin(boss.age*.025)*22;
+ player.focus=!!keys.shift;let sp=player.focus?player.speed*.48:player.speed;
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if(dx&&dy){dx*=.707;dy*=.707}
+ player.x=clamp(player.x+dx*sp,22,W-22);player.y=clamp(player.y+dy*sp,75,H-25);
+ if(player.cool>0)player.cool--;
+ if((keys.z||keys[' '])&&player.cool<=0){player.cool=player.focus?7:9;shots.push({x:player.x-9,y:player.y-13,vy:-10,damage:9},{x:player.x+9,y:player.y-13,vy:-10,damage:9});if(player.focus)shots.push({x:player.x,y:player.y-18,vy:-12,damage:6})}
+ patterns();
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y+=s.vy;if(s.y<0){shots.splice(i,1);continue}if(Math.hypot(s.x-boss.x,s.y-boss.y)<boss.r+8){boss.hp-=s.damage;score+=2;shots.splice(i,1);burst(s.x,s.y,'#a9faff',2);if(boss.hp<=0){boss.hp=0;state='won';score+=10000;for(let j=0;j<140;j++)burst(boss.x,boss.y,['#ff72bd','#7cf7ff','#ffe18a'][j%3],3);updateHud();showEnd(true);return}}}
+ for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.age++;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){bullets.splice(i,1);continue}if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){bullets.splice(i,1);hitPlayer()}}
+ if(invuln>0)invuln--;if(toastTimer>0){toastTimer--;if(!toastTimer)$('toast').style.opacity=0}
+ if(frame%60===0)updateHud();
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.life--;if(p.life<=0)particles.splice(i,1)}
+ if(shake>0)shake*=.85;
+}
+function drawBackground(){
+ ctx.fillStyle='#080d20';ctx.fillRect(0,0,W,H);
+ // Tower's impossible vertical architecture
+ for(let i=0;i<13;i++){let x=i*80+((frame*.15)%80);ctx.fillStyle=i%2?'#101a35':'#0c1530';ctx.fillRect(x,0,3,H)}
+ ctx.strokeStyle='#24365c';ctx.lineWidth=2;
+ for(let y=-40+(frame*.45)%80;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ // distant stained-glass windows
+ for(let i=0;i<8;i++){let x=35+i*128;ctx.fillStyle='#18294a';ctx.fillRect(x,135,48,175);ctx.strokeStyle='#3d5c88';ctx.strokeRect(x,135,48,175);ctx.beginPath();ctx.moveTo(x+24,135);ctx.lineTo(x+24,310);ctx.moveTo(x,222);ctx.lineTo(x+48,222);ctx.stroke()}
+ // floating dust
+ for(let i=0;i<45;i++){let x=(i*193+frame*(.15+(i%3)*.12))%W,y=(i*97-frame*(.3+(i%4)*.1)+H*5)%H;ctx.fillStyle=i%3?'#526d9b':'#9beaff';ctx.globalAlpha=.2+(i%4)*.1;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ // floor boundary
+ let g=ctx.createLinearGradient(0,75,0,110);g.addColorStop(0,'#5beaff00');g.addColorStop(1,'#5beaff22');ctx.fillStyle=g;ctx.fillRect(0,75,W,35);
+}
+function drawBoss(){
+ let x=boss.x,y=boss.y;
+ // shadow
+ ctx.save();ctx.translate(x,y);ctx.shadowColor='#ff66b6';ctx.shadowBlur=22;
+ // fins
+ ctx.fillStyle='#ed6aab';ctx.beginPath();ctx.moveTo(-23,5);ctx.quadraticCurveTo(-90,-38,-74,20);ctx.quadraticCurveTo(-55,46,-19,23);ctx.fill();
+ ctx.beginPath();ctx.moveTo(23,5);ctx.quadraticCurveTo(90,-38,74,20);ctx.quadraticCurveTo(55,46,19,23);ctx.fill();
+ // tail
+ ctx.fillStyle='#d94d9a';ctx.beginPath();ctx.moveTo(0,21);ctx.lineTo(-22,65);ctx.lineTo(0,55);ctx.lineTo(22,65);ctx.closePath();ctx.fill();
+ // body
+ let grad=ctx.createLinearGradient(0,-42,0,45);grad.addColorStop(0,'#ffd0e7');grad.addColorStop(.45,'#f47ab6');grad.addColorStop(1,'#a93c88');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,43,37,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffe4f2';ctx.lineWidth=2;ctx.stroke();
+ // scales
+ for(let i=0;i<5;i++){ctx.strokeStyle='#ffb6d8';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(-17+i*9,7,8,.2,2.5);ctx.stroke()}ctx.globalAlpha=1;
+ // face: determined fish energy
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-15,-9,9,0,Math.PI*2);ctx.arc(15,-9,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#18213b';ctx.beginPath();ctx.arc(-13,-8,4,0,Math.PI*2);ctx.arc(17,-8,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-14,-10,1.5,0,Math.PI*2);ctx.arc(16,-10,1.5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#742b65';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,9,10,.2,Math.PI-.2);ctx.stroke();
+ // crown
+ ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.moveTo(-24,-34);ctx.lineTo(-20,-53);ctx.lineTo(-8,-40);ctx.lineTo(0,-59);ctx.lineTo(9,-40);ctx.lineTo(22,-53);ctx.lineTo(25,-32);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0b4';ctx.stroke();
+ ctx.restore();
+}
+function draw(){
+ ctx.save();if(shake>1)ctx.translate(rand(-shake,shake),rand(-shake,shake));drawBackground();
+ // bullets
+ for(const b of bullets){ctx.shadowColor=b.c;ctx.shadowBlur=10;ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff88';ctx.lineWidth=1;ctx.stroke()}
+ // player shots
+ for(const s of shots){ctx.shadowColor='#8ffaff';ctx.shadowBlur=12;ctx.fillStyle='#d9ffff';ctx.fillRect(s.x-2,s.y-9,4,16);ctx.shadowBlur=0}
+ drawBoss();
+ // player
+ if(player&&state!=='title'){ctx.save();ctx.translate(player.x,player.y);if(invuln>0&&Math.floor(frame/5)%2===0)ctx.globalAlpha=.35;
+ ctx.shadowColor='#6ef5ff';ctx.shadowBlur=18;ctx.fillStyle='#d9ffff';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,10);ctx.lineTo(0,6);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#ff6fb8';ctx.beginPath();ctx.arc(0,0,player.focus?2.7:1.8,0,Math.PI*2);ctx.fill();
+ if(player.focus){ctx.strokeStyle='#9dfaff';ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ if(paused&&state==='playing'){ctx.fillStyle='#050817aa';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 34px monospace';ctx.fillText('PAUSED',W/2,H/2)}
+ ctx.restore();
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+loop();
+})();
+</script>
+</body>
+</html>
