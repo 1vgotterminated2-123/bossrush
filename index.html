@@ -141,6 +141,7 @@ function drawBackground(){
  let g=ctx.createLinearGradient(0,75,0,110);g.addColorStop(0,'#5beaff00');g.addColorStop(1,'#5beaff22');ctx.fillStyle=g;ctx.fillRect(0,75,W,35);
 }
 function drawBoss(){
+ if(!boss)return;
  let x=boss.x,y=boss.y;
  // shadow
  ctx.save();ctx.translate(x,y);ctx.shadowColor='#ff66b6';ctx.shadowBlur=22;
